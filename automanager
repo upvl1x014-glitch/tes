@@ -1,0 +1,2521 @@
+// Decompiled with: CFR 0.152
+// Class Version: 8
+package langhaitac;
+
+import com.funnysoft.langhaitac.MidletGame;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.Objects;
+import java.util.Random;
+import langhaitac.ApiKeyChecker;
+import langhaitac.AutoBanDo;
+import langhaitac.AutoCuongHoa;
+import langhaitac.AutoEquip;
+import langhaitac.AutoHpMp;
+import langhaitac.AutoPhoBan;
+import langhaitac.AutoThuMo;
+import langhaitac.AvMain;
+import langhaitac.CRes;
+import langhaitac.DelayTimer;
+import langhaitac.GameCanvas;
+import langhaitac.GameScreen;
+import langhaitac.GlobalService;
+import langhaitac.Goback;
+import langhaitac.InputDialog;
+import langhaitac.Item;
+import langhaitac.LoadMap;
+import langhaitac.LoadMapScreen;
+import langhaitac.MainItem;
+import langhaitac.MainObject;
+import langhaitac.MainScreen;
+import langhaitac.Menu;
+import langhaitac.MsgDialog;
+import langhaitac.Player;
+import langhaitac.SelectCharScreen;
+import langhaitac.Session_ME;
+import langhaitac.Skill;
+import langhaitac.TcpClient;
+import langhaitac.class_aa;
+import langhaitac.class_ai;
+import langhaitac.class_aj;
+import langhaitac.class_bz;
+import langhaitac.class_cq;
+import langhaitac.class_fz;
+import langhaitac.class_go;
+import langhaitac.class_gv;
+import langhaitac.class_gx;
+import langhaitac.class_l;
+import langhaitac.iCommand;
+import langhaitac.mFont;
+import langhaitac.mGraphics;
+import langhaitac.mImage;
+import langhaitac.mVector;
+
+public class AutoManager {
+    public static Menu menu;
+    public static int CountDie;
+    public static boolean statusAuto;
+    public static boolean statusAutoRandomK;
+    public static boolean isDebug;
+    public static boolean statusHs;
+    public static boolean statusDieToLogin;
+    public static boolean statusAutoLogin;
+    public static boolean check123;
+    public static boolean statusAutoPB;
+    public static boolean statusAutoPBLoop;
+    public static boolean statusAutoNv;
+    public static boolean statusAutoMoRuong;
+    public static boolean statusAutoK2;
+    public static boolean isShow;
+    public static boolean autoCongTiemNangEnabled;
+    public static String mapOld;
+    public static boolean statusAutoBanDo;
+    private static boolean _tatnhatnl_ran;
+    public static boolean statusAutoBanDo2;
+    public static boolean hideMonsterImages;
+    public static boolean grayMode;
+    public static int colorDelete;
+    public static int charPlayer;
+    private static long lastLoginTry;
+    private static long lastCharSelectTry;
+    private static long lastDisconnectAt;
+    private static boolean wasConnected;
+    private static long autoLoginBlockUntil;
+    private static String autoLoginBlockReason;
+    private static int loginTokens;
+    private static final int LOGIN_TOKENS_MAX = 3;
+    private static long lastTokenRefillAt;
+    private static int backoffStep;
+    private static long nextLoginAttemptAt;
+    private static long nextCharSelectAt;
+    private static boolean loginAttempted;
+    private static boolean charSelected;
+    private static final String DEVICE_ID_RECORD_STORE = "123";
+    private static String deviceUniqueId;
+    public static boolean debug;
+    private static final int PATH_LIMIT_BASE = 300;
+    private static final int PATH_LIMIT_BOOST = 150;
+    private static final int REPTHROTTLE_MS = 500;
+    private static final long STUCK_MS = 1200L;
+    private static final int PROGRESS_EPS = 6;
+    private static long nextRepathAt;
+    private static int lastMoveX;
+    private static int lastMoveY;
+    private static long lastProgressAt;
+    private static int lastTargetX;
+    private static int lastTargetY;
+    private static int stuckTicks;
+    private static long lastTickAt;
+    private static final int STUCK_TICKS_LIMIT = 4;
+    private static final int TICK_MIN_GAP_MS = 80;
+    private static final int REPATH_COOLDOWN_MS = 350;
+    private static final short TAT_MENU_ID = -125;
+    private static final byte TAT_P1 = -125;
+    private static final byte TAT_P2 = 0;
+    private static int tatnlState;
+    private static boolean sawTatnlOpened;
+    private static boolean sawTatnlClosed;
+    public static int nv;
+    public static int idRuong;
+    public static int ruongDelay;
+    public static int khu;
+    public static Hashtable<String, Integer> diemSoNhanVat;
+    public static boolean autoLevelFarm;
+    private static int lastRecordedLevel;
+    private static String currentLevelTargetMap;
+    private static int lastSpotX;
+    private static int lastSpotY;
+    private static long nextSpotRecalcAt;
+    private static final int SPOT_RECALC_MS = 5000;
+    private static final int MIN_SPOT_DISTANCE = 120;
+    public static int hpPercent;
+    public static int mpPercent;
+    public static int hpPercentOld;
+    public static int mpPercentOld;
+    public static int settingAutoGetItem;
+    public static int settingAutoGetItemOld;
+    public static boolean autoRunLLVOnStart;
+    public static String autoLLVCode;
+    private static boolean autoLLVInitialized;
+    private static boolean autoLLVAtTarget;
+    public static int levelOld;
+    private static long goldOnlineStartMs;
+    private static long goldLastValue;
+    private static long goldGainedTotal;
+    private static long goldPerHourOnline;
+    private static LevelSpot[] plan;
+    private static boolean planBuilt;
+    public static boolean preferPlanSpots;
+    public static boolean headless;
+    public static int lastPacketCount;
+    public static long lastPacketCheckTime;
+    public static boolean isNetLag;
+    private static final long LOGIN_TOKEN_REFILL_MS = 120000L;
+    private static int consecutiveFastDrops;
+    private static long lastConnectedAt;
+    private static long lastConnectStateChangeAt;
+    private static boolean lastIsConnected;
+    private static final long BASE_BACKOFF_MS = 1000L;
+    private static final long MAX_BACKOFF_MS = 600000L;
+    private static long hardLockUntil;
+    private static final Random _rng;
+    private static long lastGoldSent;
+    private static long lastGoldPerHourSent;
+    private static String tcpAccUser;
+    private static boolean tcpAccLoggingIn;
+    private static long tcpAccUpdatedAt;
+    public static short lastDynMenuId;
+    public static byte lastDynMenuP1;
+    public static byte lastDynMenuP2;
+    public static long lastDynMenuAt;
+    private static long lastPortalDumpAt;
+    private static String lastSentScreen;
+    private static int lastSentConn;
+    private static String lastSentAcc;
+    private static int lastSentAccLogin;
+    private static long lastSentGold;
+    private static long lastSentGoldH;
+    private static long lastForceSendAt;
+    private static final long FORCE_SEND_INTERVAL_MS = 30000L;
+    public static boolean showMenuHud;
+    private static String lastMenuTitle;
+    private static String[] lastMenuLines;
+    private static int lastMenuLineCount;
+    private static boolean dieJumpedToLogin;
+    private static long lastForcedLogoutAt;
+    private static final long FORCED_LOGOUT_COOLDOWN_MS = 1500L;
+
+    public static void sendMessageToTcp(String msg) {
+        TcpClient client = TcpClient.getInstance();
+        client.sendMessage(msg);
+    }
+
+    public static void enableAutoPotion() {
+        if (hpPercentOld != hpPercent || mpPercentOld != mpPercent) {
+            mpPercentOld = mpPercent;
+            hpPercentOld = hpPercent;
+            Player.N = true;
+            MsgDialog.f[0] = (byte)Math.max(0, Math.min(100, hpPercentOld));
+            MsgDialog.f[1] = (byte)Math.max(0, Math.min(100, mpPercentOld));
+        }
+    }
+
+    public static void resetAutoLLVState() {
+        autoLLVInitialized = false;
+        autoLLVAtTarget = false;
+    }
+
+    public static void autoRunToLangLuaVang() {
+        if (!autoLLVInitialized) {
+            Goback.mapEnd = "Làng lúa vàng";
+            Goback.x = 876;
+            Goback.y = 810;
+            Goback.SubMap = false;
+            Goback.resetRoute();
+            autoLLVInitialized = true;
+            autoLLVAtTarget = false;
+        }
+        if (GameCanvas.LoadMap == null || GameCanvas.LoadMap.mapName == null || GameScreen.player == null) {
+            return;
+        }
+        if (!"Làng lúa vàng".equals(GameCanvas.LoadMap.mapName)) {
+            return;
+        }
+        int px = GameScreen.player.xPlayer;
+        int py = GameScreen.player.yPlayer;
+        if (AutoManager.getDistance(px, py, 876, 810) > 25) {
+            AutoManager.runPlayer(876, 810);
+            autoLLVAtTarget = false;
+            return;
+        }
+        autoLLVAtTarget = true;
+        if (!(GameCanvas.T instanceof InputDialog)) {
+            if (DelayTimer.canDo("LLV_call_menu", 800L)) {
+                GlobalService.a().Dynamic_Menu((short)-44, (byte)0, (byte)0);
+            }
+            return;
+        }
+    }
+
+    private static boolean tryInvoke(Object obj, String method) {
+        try {
+            Method m = obj.getClass().getMethod(method, new Class[0]);
+            m.setAccessible(true);
+            m.invoke(obj, new Object[0]);
+            return true;
+        }
+        catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static Object getFieldObj(Object o, String name) {
+        try {
+            Field f = o.getClass().getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(o);
+        }
+        catch (Throwable t) {
+            return null;
+        }
+    }
+
+    private static boolean tryPressCommand(Object cmd) {
+        if (cmd == null) {
+            return false;
+        }
+        try {
+            cmd.getClass().getMethod("perform", new Class[0]).invoke(cmd, new Object[0]);
+            return true;
+        }
+        catch (Throwable throwable) {
+            try {
+                cmd.getClass().getMethod("performAction", new Class[0]).invoke(cmd, new Object[0]);
+                return true;
+            }
+            catch (Throwable throwable2) {
+                try {
+                    cmd.getClass().getMethod("action", new Class[0]).invoke(cmd, new Object[0]);
+                    return true;
+                }
+                catch (Throwable throwable3) {
+                    try {
+                        cmd.getClass().getMethod("a", new Class[0]).invoke(cmd, new Object[0]);
+                        return true;
+                    }
+                    catch (Throwable throwable4) {
+                        try {
+                            cmd.getClass().getMethod("perform", Integer.TYPE, Integer.TYPE).invoke(cmd, 0, 0);
+                            return true;
+                        }
+                        catch (Throwable throwable5) {
+                            try {
+                                cmd.getClass().getMethod("a", Integer.TYPE, Integer.TYPE).invoke(cmd, 0, 0);
+                                return true;
+                            }
+                            catch (Throwable throwable6) {
+                                return false;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public static int randomExcluding() {
+        int num;
+        while ((num = CRes.b(LoadMap.maxArea)) == 0 || num == 1 || num == 4 || num == 5) {
+        }
+        return num;
+    }
+
+    public static void enableAutoLootAll() {
+        if (settingAutoGetItem != settingAutoGetItemOld) {
+            settingAutoGetItemOld = settingAutoGetItem;
+            if (Player.S == null) {
+                Player.S = new class_l();
+            }
+            Player.S.a((byte)settingAutoGetItem, (byte)0, (byte)0);
+        }
+    }
+
+    public static void subAutoManager(String msg) {
+        String jsonString;
+        if (msg == null) {
+            return;
+        }
+        if ((msg = msg.trim()).length() == 0) {
+            return;
+        }
+        if (AutoManager.tryHandleTcpAccountLoginState(msg)) {
+            return;
+        }
+        int startIndex = msg.indexOf(123);
+        if (startIndex != -1 && AutoManager.tryParseAndApplyFlatJson(jsonString = msg.substring(startIndex).trim())) {
+            return;
+        }
+        String[] parts = msg.split("\\|");
+        for (int i = 0; i < parts.length; ++i) {
+            String p = parts[i];
+            if (p == null || (p = p.trim()).length() == 0) continue;
+            String[] kv = p.split(":", 2);
+            if (kv.length == 2) {
+                AutoManager.applyKeyValue(kv[0], kv[1]);
+                continue;
+            }
+            System.out.println("Không đúng định dạng: " + p);
+        }
+    }
+
+    private static boolean tryParseAndApplyFlatJson(String jsonString) {
+        try {
+            int l = jsonString.indexOf(123);
+            int r = jsonString.lastIndexOf(125);
+            if (l < 0 || r <= l) {
+                return false;
+            }
+            String body = jsonString.substring(l + 1, r);
+            Hashtable map = AutoManager.parseJsonObjectToHashtable(body);
+            if (map == null || map.size() == 0) {
+                return false;
+            }
+            String action = AutoManager.str(map.get("action"));
+            String key = AutoManager.str(map.get("key"));
+            String value = AutoManager.str(map.get("value"));
+            if ((key == null || key.length() == 0) && "auto_get_current_map".equals(value)) {
+                AutoManager.applyKeyValue("auto_get_current_map", "true");
+                return true;
+            }
+            if (key != null && key.length() > 0) {
+                AutoManager.applyKeyValue(key, value);
+                return true;
+            }
+            Enumeration en = map.keys();
+            while (en.hasMoreElements()) {
+                Object k = en.nextElement();
+                Object v = map.get(k);
+                AutoManager.applyKeyValue(String.valueOf(k), v == null ? "" : String.valueOf(v));
+            }
+            return true;
+        }
+        catch (Throwable e) {
+            System.out.println("JSON parse lỗi, fallback sang pipe: " + e);
+            return false;
+        }
+    }
+
+    private static Hashtable parseJsonObjectToHashtable(String body) {
+        Hashtable<String, String> map = new Hashtable<String, String>();
+        if (body == null) {
+            return map;
+        }
+        int n = body.length();
+        int i = 0;
+        while (i < n) {
+            String value;
+            String key;
+            char c;
+            while (i < n && ((c = body.charAt(i)) == ',' || c == ' ' || c == '\n' || c == '\r' || c == '\t')) {
+                ++i;
+            }
+            if (i >= n) break;
+            c = body.charAt(i);
+            if (c == '\"') {
+                ParseResult pr = AutoManager.parseJsonString(body, i);
+                if (pr == null) break;
+                key = pr.value;
+                i = pr.next;
+            } else {
+                int s = i;
+                while (i < n && body.charAt(i) != ':') {
+                    ++i;
+                }
+                if (i >= n) break;
+                key = body.substring(s, i).trim();
+            }
+            while (i < n && (body.charAt(i) == ' ' || body.charAt(i) == '\n' || body.charAt(i) == '\r' || body.charAt(i) == '\t')) {
+                ++i;
+            }
+            if (i < n && body.charAt(i) == ':') {
+                ++i;
+            }
+            while (i < n && (body.charAt(i) == ' ' || body.charAt(i) == '\n' || body.charAt(i) == '\r' || body.charAt(i) == '\t')) {
+                ++i;
+            }
+            if (i >= n) break;
+            c = body.charAt(i);
+            if (c == '\"') {
+                ParseResult pr = AutoManager.parseJsonString(body, i);
+                if (pr == null) break;
+                value = pr.value;
+                i = pr.next;
+            } else {
+                int s = i;
+                int depthObj = 0;
+                int depthArr = 0;
+                boolean inStr = false;
+                while (i < n) {
+                    char ch = body.charAt(i);
+                    if (ch == '\"' && (i == 0 || body.charAt(i - 1) != '\\')) {
+                        boolean bl = inStr = !inStr;
+                    }
+                    if (!inStr) {
+                        if (ch == '{') {
+                            ++depthObj;
+                        } else if (ch == '}') {
+                            --depthObj;
+                        } else if (ch == '[') {
+                            ++depthArr;
+                        } else if (ch == ']') {
+                            --depthArr;
+                        } else if (ch == ',' && depthObj <= 0 && depthArr <= 0) break;
+                    }
+                    ++i;
+                }
+                if ("null".equalsIgnoreCase(value = body.substring(s, i).trim())) {
+                    value = "";
+                }
+            }
+            if (key == null || key.length() <= 0) continue;
+            map.put(key, value);
+        }
+        return map;
+    }
+
+    private static ParseResult parseJsonString(String s, int i) {
+        int n = s.length();
+        if (i >= n || s.charAt(i) != '\"') {
+            return null;
+        }
+        ++i;
+        StringBuffer out = new StringBuffer();
+        while (i < n) {
+            char c = s.charAt(i);
+            if (c == '\"') {
+                return new ParseResult(out.toString(), ++i);
+            }
+            if (c == '\\' && i + 1 < n) {
+                char nx = s.charAt(i + 1);
+                switch (nx) {
+                    case '\"': {
+                        out.append('\"');
+                        break;
+                    }
+                    case '\\': {
+                        out.append('\\');
+                        break;
+                    }
+                    case 'n': {
+                        out.append('\n');
+                        break;
+                    }
+                    case 'r': {
+                        out.append('\r');
+                        break;
+                    }
+                    case 't': {
+                        out.append('\t');
+                        break;
+                    }
+                    default: {
+                        out.append(nx);
+                    }
+                }
+                i += 2;
+                continue;
+            }
+            out.append(c);
+            ++i;
+        }
+        return null;
+    }
+
+    private static String str(Object o) {
+        if (o == null) {
+            return null;
+        }
+        String s = String.valueOf(o);
+        return s == null ? null : s.trim();
+    }
+
+    private static void applyKeyValue(String keyRaw, String valueRaw) {
+        String value;
+        String key = keyRaw == null ? "" : keyRaw.trim();
+        String string = value = valueRaw == null ? "" : valueRaw.trim();
+        if (key.length() == 0) {
+            return;
+        }
+        try {
+            if (Objects.equals(key, "auto_farm_enabled") && GameScreen.player != null) {
+                GameScreen.player.cm = key + " = " + value;
+            }
+            if ("auto_farm_enabled".equals(key)) {
+                statusAuto = AutoManager.parseBool01(value);
+                return;
+            }
+            switch (key) {
+                case "auto_change_area": {
+                    khu = AutoManager.parseIntSafe(value, 1) - 1;
+                    break;
+                }
+                case "auto_change_area_random": {
+                    if (AutoManager.parseBool01(value)) {
+                        khu = 99;
+                        statusAutoRandomK = true;
+                        break;
+                    }
+                    statusAutoRandomK = false;
+                    break;
+                }
+                case "auto_get_current_map": {
+                    if ((AutoManager.parseBool01(value) || "auto_get_current_map".equals(value)) && GameScreen.player != null && GameCanvas.LoadMap != null) {
+                        AutoManager.sendMessageToTcp("auto=x_y_coord:" + GameScreen.player.xPlayer + "," + GameScreen.player.yPlayer + "|map_up_type:" + Goback.findMapName(GameCanvas.LoadMap.mapName, 1) + "|auto_change_area:" + LoadMap.getArea());
+                    }
+                    break;
+                }
+                case "map_up_type": {
+                    Goback.mapEnd = Goback.findMapName(value, 0);
+                    break;
+                }
+                case "x_y_coord": {
+                    String[] data = value.split(",");
+                    if (data.length >= 2) {
+                        Goback.x = AutoManager.parseIntSafe(data[0], Goback.x);
+                        Goback.y = AutoManager.parseIntSafe(data[1], Goback.y);
+                    }
+                    break;
+                }
+                case "auto_up_range": {
+                    Goback.khoangCach = AutoManager.parseIntSafe(value, Goback.khoangCach);
+                    break;
+                }
+                case "auto_set_skill": {
+                    if (AutoManager.parseBool01(value)) {
+                        AutoManager.autoAssignCurrentGroup();
+                    }
+                    break;
+                }
+                case "auto_up_horse": {
+                    break;
+                }
+                case "auto_heal_hp": {
+                    hpPercent = AutoManager.parseIntSafe(value, hpPercent);
+                    break;
+                }
+                case "auto_heal_mp": {
+                    mpPercent = AutoManager.parseIntSafe(value, mpPercent);
+                    break;
+                }
+                case "auto_up_hs": {
+                    statusHs = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "get_item_type": {
+                    settingAutoGetItem = AutoManager.parseIntSafe(value, settingAutoGetItem);
+                    break;
+                }
+                case "auto_level_farm": {
+                    autoLevelFarm = AutoManager.parseBool01(value);
+                    if (autoLevelFarm) {
+                        lastRecordedLevel = -1;
+                        lastSpotY = -1;
+                        lastSpotX = -1;
+                        currentLevelTargetMap = null;
+                        Goback.resetRoute();
+                    }
+                    break;
+                }
+                case "prefer_plan_spots": {
+                    preferPlanSpots = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_level_recalc": {
+                    if (AutoManager.parseBool01(value)) {
+                        AutoManager.forceRecalcLevelRoute();
+                    }
+                    break;
+                }
+                case "auto_buy_hpmps_enable": {
+                    AutoHpMp.enabled = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_buy_map": {
+                    try {
+                        AutoHpMp.BUY_MAP = value;
+                    }
+                    catch (Throwable data) {}
+                    break;
+                }
+                case "auto_buy_open_shop_id": {
+                    try {
+                        AutoHpMp.OPEN_SHOP_ID = (short)AutoManager.parseIntSafe(value, AutoHpMp.OPEN_SHOP_ID);
+                    }
+                    catch (Throwable data) {}
+                    break;
+                }
+                case "auto_buy_after_buy_id": {
+                    try {
+                        AutoHpMp.AFTER_BUY_ID = (short)AutoManager.parseIntSafe(value, AutoHpMp.AFTER_BUY_ID);
+                    }
+                    catch (Throwable data) {}
+                    break;
+                }
+                case "auto_buy_only_missing": {
+                    try {
+                        AutoHpMp.ONLY_MISSING = AutoManager.parseBool01(value);
+                    }
+                    catch (Throwable data) {}
+                    break;
+                }
+                case "auto_buy_hp_id": {
+                    AutoHpMp.HP_TEMPLATE_ID = AutoManager.parseIntSafe(value, AutoHpMp.HP_TEMPLATE_ID);
+                    break;
+                }
+                case "auto_buy_mp_id": {
+                    AutoHpMp.MP_TEMPLATE_ID = AutoManager.parseIntSafe(value, AutoHpMp.MP_TEMPLATE_ID);
+                    break;
+                }
+                case "auto_buy_hp_qty": {
+                    AutoHpMp.BUY_HP_QTY = (short)AutoManager.parseIntSafe(value, AutoHpMp.BUY_HP_QTY);
+                    break;
+                }
+                case "auto_buy_mp_qty": {
+                    AutoHpMp.BUY_MP_QTY = (short)AutoManager.parseIntSafe(value, AutoHpMp.BUY_MP_QTY);
+                    break;
+                }
+                case "auto_cuonghoa_level": {
+                    AutoCuongHoa.cuongHoaTargetLevel = AutoManager.parseIntSafe(value, AutoCuongHoa.cuongHoaTargetLevel);
+                    break;
+                }
+                case "auto_cuonghoa_enable": {
+                    if (AutoManager.parseBool01(value)) {
+                        int target = AutoCuongHoa.cuongHoaTargetLevel > 0 ? AutoCuongHoa.cuongHoaTargetLevel : 1;
+                        AutoCuongHoa.startAutoCuongHoa(target);
+                        break;
+                    }
+                    AutoCuongHoa.stopAutoCuongHoa();
+                    break;
+                }
+                case "auto_cuonghoa_by_color": {
+                    AutoCuongHoa.autoCuongHoaByColor = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_cuonghoa_color": {
+                    AutoCuongHoa.autoCuongHoaColor = AutoManager.parseIntSafe(value, AutoCuongHoa.autoCuongHoaColor);
+                    break;
+                }
+                case "auto_sell_enable": {
+                    statusAutoBanDo2 = AutoBanDo.sellWhenFullBag = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_sell_color": 
+                case "auto_sell_color_delete": {
+                    colorDelete = AutoBanDo.colorDelete = AutoManager.parseIntSafe(value, AutoBanDo.colorDelete);
+                    break;
+                }
+                case "auto_sell_start": {
+                    if (AutoManager.parseBool01(value)) {
+                        AutoBanDo.startSellNow();
+                        statusAutoBanDo = true;
+                        break;
+                    }
+                    AutoBanDo.stopNow();
+                    statusAutoBanDo = false;
+                    break;
+                }
+                case "auto_open_chest_enable": {
+                    statusAutoMoRuong = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_open_chest_id": {
+                    idRuong = AutoManager.parseIntSafe(value, idRuong);
+                    break;
+                }
+                case "auto_open_chest_delay": {
+                    ruongDelay = AutoManager.parseIntSafe(value, ruongDelay);
+                    break;
+                }
+                case "auto_nv_enable": {
+                    statusAutoNv = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_nv_reset": {
+                    nv = AutoManager.parseIntSafe(value, nv);
+                    break;
+                }
+                case "auto_pb_enable": {
+                    statusAutoPB = AutoPhoBan.statusAutoPb = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_pb_loop": {
+                    statusAutoPBLoop = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_pb_limit": {
+                    AutoPhoBan.pbRunLimit = AutoManager.parseIntSafe(value, AutoPhoBan.pbRunLimit);
+                    break;
+                }
+                case "auto_pb_schedule_enable": {
+                    AutoPhoBan.pbScheduleEnabled = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_pb_time_start": {
+                    int[] t = AutoManager.parseTimeHHMM(value);
+                    if (t != null) {
+                        AutoPhoBan.pbStartH = t[0];
+                        AutoPhoBan.pbStartM = t[1];
+                    }
+                    break;
+                }
+                case "auto_pb_time_end": {
+                    int[] t = AutoManager.parseTimeHHMM(value);
+                    if (t != null) {
+                        AutoPhoBan.pbEndH = t[0];
+                        AutoPhoBan.pbEndM = t[1];
+                    }
+                    break;
+                }
+                case "auto_pb_time2_enable": {
+                    AutoPhoBan.pbSchedule2Enabled = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_pb_time2_start": {
+                    int[] t = AutoManager.parseTimeHHMM(value);
+                    if (t != null) {
+                        AutoPhoBan.pb2StartH = t[0];
+                        AutoPhoBan.pb2StartM = t[1];
+                    }
+                    break;
+                }
+                case "auto_pb_time2_end": {
+                    int[] t = AutoManager.parseTimeHHMM(value);
+                    if (t != null) {
+                        AutoPhoBan.pb2EndH = t[0];
+                        AutoPhoBan.pb2EndM = t[1];
+                    }
+                    break;
+                }
+                case "auto_pb_auto_new_day": {
+                    System.out.println("Key chưa implement: auto_pb_auto_new_day = " + value);
+                    break;
+                }
+                case "map_thu_mo": {
+                    if ("999".equals(value)) {
+                        AutoThuMo.thuMo = false;
+                        AutoThuMo.mapThuMo = "no";
+                        Goback.resetRoute();
+                        break;
+                    }
+                    String mapName = AutoThuMo.findMapName(value, 0);
+                    if (mapName != null) {
+                        Goback.mapEnd = mapName;
+                        AutoThuMo.mapThuMo = mapName;
+                        AutoThuMo.thuMo = true;
+                        Goback.resetRoute();
+                    }
+                    break;
+                }
+                case "auto_thumo_enable": {
+                    AutoThuMo.thuMo = AutoManager.parseBool01(value);
+                    if (!AutoThuMo.thuMo) {
+                        AutoThuMo.mapThuMo = "no";
+                        Goback.resetRoute();
+                    }
+                    break;
+                }
+                case "auto_k2_enabled": {
+                    statusAutoK2 = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_k2_mode": {
+                    System.out.println("Key chưa implement: auto_k2_mode = " + value);
+                    break;
+                }
+                case "auto_show_info": {
+                    isShow = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_headless": {
+                    headless = AutoManager.parseBool01(value);
+                    break;
+                }
+                case "auto_debug": {
+                    debug = AutoManager.parseBool01(value);
+                    break;
+                }
+                default: {
+                    System.out.println("Key chưa xử lý: " + key + " = " + value);
+                }
+            }
+        }
+        catch (Throwable e) {
+            System.out.println("Lỗi xử lý key: " + key + " = " + value + " | " + e);
+        }
+    }
+
+    private static boolean parseBool01(String s) {
+        if (s == null) {
+            return false;
+        }
+        return "1".equals(s = s.trim().toLowerCase()) || "true".equals(s) || "on".equals(s) || "yes".equals(s);
+    }
+
+    private static int parseIntSafe(String s, int def) {
+        try {
+            return Integer.parseInt(String.valueOf(s).trim());
+        }
+        catch (Throwable e) {
+            return def;
+        }
+    }
+
+    private static int[] parseTimeHHMM(String s) {
+        try {
+            if (s == null) {
+                return null;
+            }
+            String[] t = (s = s.trim()).split(":");
+            if (t.length < 2) {
+                return null;
+            }
+            int h = AutoManager.parseIntSafe(t[0], -1);
+            int m = AutoManager.parseIntSafe(t[1], -1);
+            if (h < 0) {
+                h = 0;
+            }
+            if (h > 23) {
+                h = 23;
+            }
+            if (m < 0) {
+                m = 0;
+            }
+            if (m > 59) {
+                m = 59;
+            }
+            return new int[]{h, m};
+        }
+        catch (Throwable e) {
+            return null;
+        }
+    }
+
+    public static void checkLevel() {
+        if (GameScreen.player.Level != levelOld) {
+            levelOld = GameScreen.player.Level;
+            AutoManager.sendMessageToTcp(String.valueOf(GameScreen.player.Level));
+        }
+    }
+
+    private static int[] parseLevelRange(String mapName) {
+        int i1 = mapName.indexOf(91);
+        int i2 = mapName.indexOf(93);
+        int min = Integer.MAX_VALUE;
+        int max = Integer.MIN_VALUE;
+        if (i1 > 0 && i2 > i1) {
+            try {
+                String[] parts;
+                for (String p : parts = mapName.substring(i1 + 1, i2).split(",")) {
+                    int v = Integer.parseInt(p.trim());
+                    if (v < min) {
+                        min = v;
+                    }
+                    if (v <= max) continue;
+                    max = v;
+                }
+            }
+            catch (Exception exception) {
+                // empty catch block
+            }
+        }
+        if (min == Integer.MAX_VALUE || max == Integer.MIN_VALUE) {
+            min = -9999;
+            max = 9999;
+        }
+        return new int[]{min, max};
+    }
+
+    public static int getEmptyBagSlots() {
+        short capacity = Player.e;
+        int used = Item.ar != null ? Item.ar.size() : 0;
+        return Math.max(0, capacity - used);
+    }
+
+    public static void updateGoldPerHourOnline() {
+        if (GameScreen.player == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long cur = GameScreen.player.bQ;
+        if (goldOnlineStartMs == 0L || goldLastValue < 0L) {
+            goldOnlineStartMs = now;
+            goldLastValue = cur;
+            goldGainedTotal = 0L;
+            goldPerHourOnline = 0L;
+            return;
+        }
+        long delta = cur - goldLastValue;
+        if (delta > 0L) {
+            goldGainedTotal += delta;
+        }
+        goldLastValue = cur;
+        long elapsedMs = now - goldOnlineStartMs;
+        if (elapsedMs < 1000L) {
+            goldPerHourOnline = 0L;
+            return;
+        }
+        goldPerHourOnline = goldGainedTotal * 3600000L / elapsedMs;
+    }
+
+    public static long tatnhatnl() {
+        if (tatnlState == 3) {
+            return 0L;
+        }
+        if (tatnlState == 0) {
+            GlobalService.a().Dynamic_Menu((short)-125, (byte)-125, (byte)0);
+            tatnlState = 1;
+            return 0L;
+        }
+        if (tatnlState == 1 && sawTatnlOpened) {
+            GlobalService.a().Dynamic_Menu((short)-125, (byte)-125, (byte)0);
+            tatnlState = 2;
+            return 0L;
+        }
+        if (tatnlState == 2 && sawTatnlClosed) {
+            tatnlState = 3;
+            return 0L;
+        }
+        return 0L;
+    }
+
+    public static long getGoldPerHourOnline() {
+        return goldPerHourOnline;
+    }
+
+    public static void resetGoldOnlineCounter() {
+        goldOnlineStartMs = 0L;
+        goldLastValue = -1L;
+        goldGainedTotal = 0L;
+        goldPerHourOnline = 0L;
+    }
+
+    private static long jitter(long rangeMs) {
+        return rangeMs <= 0L ? 0L : Math.abs(_rng.nextLong()) % rangeMs;
+    }
+
+    public static void checkNetLag() {
+        if (MidletGame.c == null || !MidletGame.c.isConnect()) {
+            isNetLag = false;
+            lastPacketCheckTime = System.currentTimeMillis();
+            lastPacketCount = Session_ME.l;
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastPacketCheckTime < 30000L) {
+            return;
+        }
+        if (Session_ME.l == lastPacketCount) {
+            isNetLag = true;
+            GameCanvas.mainScreen = GameCanvas.loginScreen;
+            AutoManager.logout();
+        } else {
+            isNetLag = false;
+        }
+        lastPacketCheckTime = now;
+        lastPacketCount = Session_ME.l;
+    }
+
+    public static String autoLoginHudText() {
+        boolean connected;
+        long now = System.currentTimeMillis();
+        boolean bl = connected = MidletGame.c != null && MidletGame.c.isConnect();
+        if (now < autoLoginBlockUntil) {
+            long left = (autoLoginBlockUntil - now) / 60000L;
+            return (statusAutoLogin ? "Bật" : "Tắt") + (connected ? " | Conn" : " | Disc") + " | LOCK " + left + "m | " + autoLoginBlockReason;
+        }
+        long wait = nextLoginAttemptAt > now ? (nextLoginAttemptAt - now) / 1000L : 0L;
+        return (statusAutoLogin ? "Bật" : "Tắt") + (connected ? " | Conn" : " | Disc") + " | token=" + loginTokens + "/" + 3 + " | step=" + backoffStep + (wait > 0L ? " | next=" + wait + "s" : "");
+    }
+
+    public static String autoLoginStatusText() {
+        boolean connected = MidletGame.c != null && MidletGame.c.isConnect();
+        long now = System.currentTimeMillis();
+        long waitLogin = nextLoginAttemptAt > now ? nextLoginAttemptAt - now : 0L;
+        long waitChar = nextCharSelectAt > now ? nextCharSelectAt - now : 0L;
+        long lockLeft = hardLockUntil > now ? hardLockUntil - now : 0L;
+        return (statusAutoLogin ? "Bật" : "Tắt") + (connected ? " | Conn" : " | Disc") + " | token:" + loginTokens + "/" + 3 + " | fastDrop:" + consecutiveFastDrops + " | step:" + backoffStep + (lockLeft > 0L ? " | lock:" + lockLeft / 1000L + "s" : "") + (waitLogin > 0L ? " | nextLogin:" + waitLogin / 1000L + "s" : "") + (waitChar > 0L ? " | nextChar:" + waitChar / 1000L + "s" : "");
+    }
+
+    public static void paintInfoAuto(mGraphics var1) {
+        if (isShow) {
+            mFont font = mFont.white;
+            int x = 35;
+            int y = 100;
+            int space = 13;
+            int count = 1;
+            font.c(var1, "Dailygame.vn", x, y, 0);
+            font.c(var1, "Tọa độ: ( " + GameScreen.player.xPlayer + "," + GameScreen.player.yPlayer + " )", x, y + space, 0);
+            font.c(var1, "Map: " + GameCanvas.LoadMap.Id + " / " + GameCanvas.LoadMap.mapName + " / " + khu, x, y + space * ++count, 0);
+            font.c(var1, "Map up: " + Goback.mapEnd, x, y + space * ++count, 0);
+            font.c(var1, "Số lần chết: " + CountDie, x, y + space * ++count, 0);
+            font.c(var1, "Chế độ hồi sinh: " + (statusHs ? "Có" : "Về làng"), x, y + space * ++count, 0);
+            font.c(var1, "Khu hiện tại: " + LoadMap.getArea(), x, y + space * ++count, 0);
+            font.c(var1, "Auto login: " + (statusAutoLogin ? "Nhân vật " + charPlayer : "Tắt"), x, y + space * ++count, 0);
+            font.c(var1, "Auto k2: " + (statusAutoK2 ? "Bật" : "Tắt"), x, y + space * ++count, 0);
+            font.c(var1, "AutoLevelFarm: " + (autoLevelFarm ? "Bật" : "Tắt"), x, y + space * ++count, 0);
+            font.c(var1, "Auto HP/MP: " + AutoHpMp.statusText(), x, y + space * ++count, 0);
+            font.c(var1, "HP/MP: " + (AutoHpMp.hasEnoughHpMp() ? "Có" : "Chưa"), x, y + space * ++count, 0);
+            font.c(var1, "Vàng/giờ (online): " + MainItem.a((int)Math.min(AutoManager.getGoldPerHourOnline(), Integer.MAX_VALUE)), x, y + space * ++count, 0);
+            font.c(var1, "Auto Login: " + AutoManager.autoLoginHudText(), x, y + space * ++count, 0);
+            font.c(var1, "Auto Login: " + AutoManager.autoLoginStatusText(), x, y + space * ++count, 0);
+            font.c(var1, "Kết nối: " + AutoManager.connectionStatusText(), x, y + space * ++count, 0);
+            if (currentLevelTargetMap != null) {
+                font.c(var1, "TargetMap: " + currentLevelTargetMap, x, y + space * ++count, 0);
+            }
+        }
+        if (headless && DelayTimer.canDo("off", 30000L)) {
+            MainObject.dS = true;
+            MainObject.dQ = 1;
+            MainObject.dR = 1;
+        }
+        mImage logo = AvMain.icon();
+        int n = mGraphics.f = ApiKeyChecker.valid ? 1 : 0;
+        if (logo != null) {
+            var1.a(logo, 50, 80, 3);
+        }
+    }
+
+    public static void onDynamicMenuCalled(short id, byte p1, byte p2) {
+        lastDynMenuId = id;
+        lastDynMenuP1 = p1;
+        lastDynMenuP2 = p2;
+        lastDynMenuAt = System.currentTimeMillis();
+        GameCanvas.addInfoChar("DynamicMenu NPC/ID = " + id + "  p1=" + p1 + "  p2=" + p2);
+    }
+
+    public static String connectionStatusText() {
+        try {
+            MainScreen cur = GameCanvas.mainScreen;
+            if (cur instanceof class_bz) {
+                return "Đang kết nối...";
+            }
+            if (cur instanceof GameScreen) {
+                boolean connected = MidletGame.c != null && MidletGame.c.isConnect();
+                return connected ? "Đã kết nối" : "Mất kết nối";
+            }
+            return "Đang kết nối...";
+        }
+        catch (Exception e) {
+            return "Đang kết nối...";
+        }
+    }
+
+    public static String getProxyString() {
+        String host = System.getProperty("socksProxyHost");
+        String port = System.getProperty("socksProxyPort");
+        String user = System.getProperty("java.net.socks.username");
+        String pass = System.getProperty("java.net.socks.password");
+        if (host != null && port != null) {
+            return (user != null ? user + ":" + pass + "@" : "") + host + ":" + port;
+        }
+        host = System.getProperty("http.proxyHost");
+        port = System.getProperty("http.proxyPort");
+        user = System.getProperty("http.proxyUser");
+        pass = System.getProperty("http.proxyPassword");
+        pass = System.getProperty("http.proxyPassword");
+        if (host != null && port != null) {
+            return (user != null ? user + ":" + pass + "@" : "") + host + ":" + port;
+        }
+        host = System.getProperty("https.proxyHost");
+        port = System.getProperty("https.proxyPort");
+        user = System.getProperty("https.proxyUser");
+        pass = System.getProperty("https.proxyPassword");
+        if (host != null && port != null) {
+            return (user != null ? user + ":" + pass + "@" : "") + host + ":" + port;
+        }
+        return "No proxy configured";
+    }
+
+    public static void logout() {
+        GameScreen.player.aj();
+        GameCanvas.x();
+        GameCanvas.loginScreen.a();
+        GameScreen.player = new Player(0, 0, "unname", 0, 0);
+        class_fz.b = 0L;
+        class_fz.c = false;
+        class_fz.a = false;
+        MsgDialog.e = false;
+    }
+
+    public static void checkPlayerInArea2() {
+    }
+
+    public static void enableCombat() {
+        Player.pempem = 0;
+        Player.autoPem = true;
+        if (Player.H > 0) {
+            GameScreen.player.T();
+        }
+    }
+
+    public static void disableCombatHard() {
+        if (!AutoPhoBan.statusAutoPb) {
+            Player.pempem = (byte)-1;
+            Player.autoPem = false;
+        }
+    }
+
+    private static boolean tryHandleTcpAccountLoginState(String msg) {
+        try {
+            if (msg == null) {
+                return false;
+            }
+            if ((msg = msg.trim()).length() == 0) {
+                return false;
+            }
+            String user = null;
+            String st = null;
+            String[] parts = msg.split("\\|");
+            for (int i = 0; i < parts.length; ++i) {
+                String p = parts[i];
+                if (p == null || (p = p.trim()).length() == 0) continue;
+                int sep = p.indexOf(58);
+                if (sep < 0) {
+                    sep = p.indexOf(61);
+                }
+                if (sep <= 0) continue;
+                String k = p.substring(0, sep).trim().toLowerCase();
+                String v = p.substring(sep + 1).trim();
+                if ("account".equals(k) || "acc".equals(k) || "user".equals(k) || "username".equals(k)) {
+                    user = v;
+                    continue;
+                }
+                if (!"login".equals(k) && !"is_login".equals(k) && !"logging_in".equals(k) && !"is_logging_in".equals(k)) continue;
+                st = v;
+            }
+            if (user != null && user.length() > 0 && st != null) {
+                tcpAccUser = user;
+                tcpAccLoggingIn = AutoManager.parseBool01(st);
+                tcpAccUpdatedAt = System.currentTimeMillis();
+                return true;
+            }
+            return false;
+        }
+        catch (Throwable t) {
+            return false;
+        }
+    }
+
+    public static void trangthaiplayer() {
+        try {
+            boolean forceSend;
+            long goldHDiff;
+            String accUser;
+            long goldH;
+            boolean hasPlayer;
+            boolean bl = hasPlayer = GameScreen.player != null;
+            if (hasPlayer) {
+                AutoManager.updateGoldPerHourOnline();
+            }
+            long goldNow = hasPlayer ? GameScreen.player.bQ : -1L;
+            long l = goldH = hasPlayer ? AutoManager.getGoldPerHourOnline() : -1L;
+            if (!DelayTimer.canDo("tcp_trangthaiplayer", 5000L)) {
+                return;
+            }
+            boolean connected = MidletGame.c != null && MidletGame.c.isConnect();
+            int connValue = connected ? 1 : 0;
+            String screen = "other";
+            try {
+                MainScreen cur = GameCanvas.mainScreen;
+                if (cur instanceof class_bz) {
+                    screen = "login";
+                } else if (cur instanceof GameScreen) {
+                    screen = "game";
+                } else if (cur instanceof SelectCharScreen) {
+                    screen = "select";
+                }
+            }
+            catch (Throwable cur) {
+                // empty catch block
+            }
+            boolean hasAccState = tcpAccUser != null && tcpAccUser.length() > 0 && System.currentTimeMillis() - tcpAccUpdatedAt < 300000L;
+            String string = accUser = hasAccState ? tcpAccUser : "";
+            int accLogin = hasAccState ? (tcpAccLoggingIn ? 1 : 0) : -1;
+            long now = System.currentTimeMillis();
+            boolean hasChanged = false;
+            if (!screen.equals(lastSentScreen)) {
+                hasChanged = true;
+                lastSentScreen = screen;
+            }
+            if (connValue != lastSentConn) {
+                hasChanged = true;
+                lastSentConn = connValue;
+            }
+            if (!accUser.equals(lastSentAcc)) {
+                hasChanged = true;
+                lastSentAcc = accUser;
+            }
+            if (accLogin != lastSentAccLogin) {
+                hasChanged = true;
+                lastSentAccLogin = accLogin;
+            }
+            if (goldNow != lastSentGold) {
+                hasChanged = true;
+                lastSentGold = goldNow;
+            }
+            if ((goldHDiff = Math.abs(goldH - lastSentGoldH)) > 1000L || lastSentGoldH > 0L && goldHDiff * 100L / lastSentGoldH > 5L) {
+                hasChanged = true;
+                lastSentGoldH = goldH;
+            }
+            boolean bl2 = forceSend = now - lastForceSendAt >= 30000L;
+            if (forceSend) {
+                lastForceSendAt = now;
+            }
+            if (!hasChanged && !forceSend) {
+                return;
+            }
+            String msg = "auto=screen:" + screen + "|conn:" + connValue + "|acc:" + accUser + "|acc_login:" + accLogin + "|gold:" + goldNow + "|gold_h:" + goldH;
+            AutoManager.sendMessageToTcp(msg);
+        }
+        catch (Throwable throwable) {
+            // empty catch block
+        }
+    }
+
+    public static void runSkillAuto() {
+        AutoManager.enableCombat();
+    }
+
+    public static void chatPopup(String var1) {
+        class_gv popup = new class_gv();
+        popup.strChatpopup(var1, true);
+        GameScreen.player.cX = popup;
+    }
+
+    public static int autoAssignSkillsToHotbar(int groupIdx) {
+        if (groupIdx < 0 || groupIdx >= Player.d.length) {
+            return 0;
+        }
+        for (int slot = 0; slot < Player.d[groupIdx].length; ++slot) {
+            if (Player.d[groupIdx][slot] == null) {
+                Player.d[groupIdx][slot] = new class_ai();
+            }
+            Player.d[groupIdx][slot].a(0, class_ai.d, (byte)0);
+        }
+        int assigned = 0;
+        int slots = Player.d[groupIdx].length;
+        int size = class_aj.a.size();
+        for (int i = 0; i < size && assigned < slots; ++i) {
+            class_go skill = (class_go)class_aj.a.a(i);
+            if (skill == null || skill.e == 2 || skill.b < 0 || skill.b >= Player.o.length || Player.o[skill.b] <= 0) continue;
+            Player.d[groupIdx][assigned].a((short)skill.b, 0, (byte)0);
+            ++assigned;
+        }
+        class_aj.c();
+        return assigned;
+    }
+
+    public static int autoAssignCurrentGroup() {
+        return AutoManager.autoAssignSkillsToHotbar(Player.G);
+    }
+
+    public static void keyAuto(int var1) {
+        if (var1 == 120 || var1 == 88) {
+            AutoManager.sendMessageToTcp("auto=auto_heal_hp:60|auto_heal_mp:100");
+        }
+        if (var1 == 122 || var1 == 90) {
+            // empty if block
+        }
+        if (var1 == 99 || var1 == 67) {
+            GlobalService.a().b((byte)6, (byte)3, (short)34);
+            GlobalService.a().Dynamic_Menu((short)124, (byte)2, (byte)0);
+        }
+        if (var1 == 118 || var1 == 86) {
+            GlobalService.a().Dynamic_Menu((short)124, (byte)2, (byte)1);
+        }
+        if (var1 == 109 || var1 == 77) {
+            GlobalService.a().e((short)245);
+        }
+        if (var1 == 112 || var1 == 80) {
+            // empty if block
+        }
+    }
+
+    public static void showNpcObjectId(MainObject obj) {
+        if (obj != null) {
+            GameCanvas.addInfoChar("NPC: " + obj.name + "  ID=" + obj.ID + "  type=" + obj.type);
+        }
+    }
+
+    public static void showNpcMenuId(short id, String title) {
+        if (title == null) {
+            title = "";
+        }
+    }
+
+    public static boolean nextDialog(String str, mVector cmd) {
+        if (str.contains("Vật phẩm sẽ bị khoá khi sử dụng.") || str.contains("Lượt đi phó bản chưa kết thúc") || str.contains("Bán") || str.contains("Cậu có muốn bán hết") || str.contains("Bạn có muốn vào khu này với giá 5 ngọc?") || str.contains("Mất kết nối") || str.contains("Cậu muốn vào Phó bản cá nhân với chi")) {
+            for (int i = 0; i < cmd.size(); ++i) {
+                iCommand iCommand2 = (iCommand)cmd.a(i);
+                if (iCommand2.caption.equalsIgnoreCase("OK")) {
+                    iCommand2.perform();
+                    return true;
+                }
+                if (!iCommand2.caption.equalsIgnoreCase("Thoát")) continue;
+                iCommand2.perform();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void captureLastMenu(String title, String[] items) {
+        if (items == null || items.length == 0) {
+            System.out.println("captureLastMenu SKIP: title=" + title + " items=" + (items == null ? "null" : "" + items.length));
+            return;
+        }
+        System.out.println("captureLastMenu OK: title=" + title + " items=" + items.length);
+        lastMenuTitle = title != null ? title : "";
+        lastMenuLineCount = 0;
+        int lim = items.length;
+        if (lim > lastMenuLines.length) {
+            lim = lastMenuLines.length;
+        }
+        for (int i = 0; i < lim; ++i) {
+            String raw = items[i];
+            String code = "?";
+            String cap = raw;
+            try {
+                int k = raw.indexOf(59);
+                if (k > 0) {
+                    code = raw.substring(0, k).trim();
+                    cap = raw.substring(k + 1).trim();
+                }
+            }
+            catch (Throwable throwable) {
+                // empty catch block
+            }
+            AutoManager.lastMenuLines[AutoManager.lastMenuLineCount++] = "[" + i + "] code=" + code + " | " + cap;
+            System.out.println(lastMenuLines[lastMenuLineCount - 1] + "  (raw=" + raw + ")");
+        }
+    }
+
+    public static String getLastMenuTitle() {
+        return lastMenuTitle;
+    }
+
+    public static int getLastMenuLineCount() {
+        return lastMenuLineCount;
+    }
+
+    public static String getLastMenuLine(int i) {
+        if (i < 0 || i >= lastMenuLineCount) {
+            return "";
+        }
+        return lastMenuLines[i];
+    }
+
+    public static int[] getLearnedSkillIdsType0() {
+        if (Player.o == null) {
+            return new int[0];
+        }
+        ArrayList<Integer> ids = new ArrayList<Integer>();
+        for (int id = 0; id < Player.o.length; ++id) {
+            if (Player.o[id] <= 0) continue;
+            class_go def = class_gx.c(id);
+            int eVal = -1;
+            try {
+                if (def != null) {
+                    Field fe = def.getClass().getDeclaredField("e");
+                    fe.setAccessible(true);
+                    eVal = fe.getInt(def);
+                }
+            }
+            catch (Throwable throwable) {
+                // empty catch block
+            }
+            if (eVal != 0) continue;
+            ids.add(id);
+        }
+        int[] result = new int[ids.size()];
+        for (int i = 0; i < ids.size(); ++i) {
+            result[i] = (Integer)ids.get(i);
+        }
+        return result;
+    }
+
+    public static void logLearnedSkills() {
+        if (Player.o == null) {
+            return;
+        }
+        System.out.println("=== Learned skills ===");
+        for (int id = 0; id < Player.o.length; ++id) {
+            if (Player.o[id] <= 0) continue;
+            class_go def = class_gx.c(id);
+            String name = "unknown(" + id + ")";
+            int eVal = -1;
+            try {
+                if (def != null) {
+                    for (Field f : def.getClass().getDeclaredFields()) {
+                        if (f.getType() != String.class) continue;
+                        f.setAccessible(true);
+                        String v = (String)f.get(def);
+                        if (v == null || v.isEmpty()) continue;
+                        name = v;
+                        break;
+                    }
+                    try {
+                        Field fe = def.getClass().getDeclaredField("e");
+                        fe.setAccessible(true);
+                        eVal = fe.getInt(def);
+                    }
+                    catch (Throwable fe) {}
+                }
+            }
+            catch (Throwable fe) {
+                // empty catch block
+            }
+            int lv = Player.o[id] + (Player.p != null ? Player.p[id] : (byte)0);
+            System.out.println("[SKILL] name='" + name + "' | id=" + id + " | lv=" + lv + " | type(e=" + eVal + ")");
+        }
+        System.out.println("======================");
+    }
+
+    public static void openMenu() {
+        if (menu == null) {
+            menu = new Menu();
+        }
+        menu.openMainMenu();
+    }
+
+    public static void openMenu2() {
+        if (menu == null) {
+            menu = new Menu();
+        }
+        menu.changeArea();
+    }
+
+    public static void useSkillOnTarget(int skillIndex, MainObject target) {
+        Player player = GameScreen.player;
+        if (player.Action == 4 || player.dt) {
+            return;
+        }
+        if (!Skill.c()) {
+            return;
+        }
+        if (!player.m(skillIndex, -1)) {
+            return;
+        }
+        if (target == null || target.Action == 4 || !player.b(target)) {
+            return;
+        }
+        player.S();
+        mVector targets = new mVector(0);
+        class_aa targetInfo = new class_aa((short)target.ID, target.type);
+        targets.a(targetInfo);
+        player.cU.a(player, targets, skillIndex, (byte)-1);
+        Skill.b();
+    }
+
+    private static SelectCharScreen getSelectCharScreen() {
+        try {
+            if (GameCanvas.mainScreen instanceof SelectCharScreen) {
+                return (SelectCharScreen)GameCanvas.mainScreen;
+            }
+        }
+        catch (Throwable throwable) {
+            // empty catch block
+        }
+        try {
+            if (GameCanvas.aj != null) {
+                return GameCanvas.aj;
+            }
+        }
+        catch (Throwable throwable) {
+            // empty catch block
+        }
+        try {
+            if (GameCanvas.selectCharScreen != null) {
+                return GameCanvas.selectCharScreen;
+            }
+        }
+        catch (Throwable throwable) {
+            // empty catch block
+        }
+        return null;
+    }
+
+    public static void autoLogin() {
+        boolean connected;
+        int refill;
+        if (!statusAutoLogin) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now < autoLoginBlockUntil) {
+            return;
+        }
+        if (lastTokenRefillAt == 0L) {
+            lastTokenRefillAt = now;
+        }
+        if (now - lastTokenRefillAt >= 15000L && (refill = (int)((now - lastTokenRefillAt) / 15000L)) > 0) {
+            loginTokens = Math.min(3, loginTokens + refill);
+            lastTokenRefillAt += (long)refill * 15000L;
+        }
+        boolean bl = connected = MidletGame.c != null && MidletGame.c.isConnect();
+        if (wasConnected && !connected) {
+            lastDisconnectAt = now;
+            if (loginAttempted) {
+                backoffStep = Math.min(8, backoffStep + 1);
+                loginAttempted = false;
+            }
+            charSelected = false;
+        }
+        if (!wasConnected && connected) {
+            if (backoffStep > 0) {
+                --backoffStep;
+            }
+            loginAttempted = false;
+            charSelected = false;
+        }
+        wasConnected = connected;
+        if (!connected) {
+            if (now < nextLoginAttemptAt) {
+                return;
+            }
+            if (lastDisconnectAt != 0L && now - lastDisconnectAt < 10000L) {
+                return;
+            }
+            if (loginTokens <= 0) {
+                return;
+            }
+            long base = 2500L;
+            long wait = base + (1L << backoffStep) * 1200L;
+            long jitter = now % 700L;
+            nextLoginAttemptAt = now + wait + jitter;
+            if (DelayTimer.canDo("Login", 600L)) {
+                try {
+                    class_bz.y.perform();
+                    --loginTokens;
+                    loginAttempted = true;
+                    lastLoginTry = now;
+                }
+                catch (Throwable throwable) {
+                    // empty catch block
+                }
+            }
+            return;
+        }
+        if (GameCanvas.mainScreen == GameCanvas.aj) {
+            long sinceConnect;
+            if (charSelected) {
+                return;
+            }
+            if (now < nextCharSelectAt) {
+                return;
+            }
+            long l = sinceConnect = lastDisconnectAt == 0L ? 999999L : now - lastDisconnectAt;
+            if (sinceConnect < 1200L) {
+                return;
+            }
+            if (DelayTimer.canDo("selectChar", 700L)) {
+                try {
+                    SelectCharScreen scs = GameCanvas.aj;
+                    scs.charSelect = charPlayer;
+                    scs.doSelect();
+                    charSelected = true;
+                    lastCharSelectTry = now;
+                    nextCharSelectAt = now + 5000L + now % 1200L;
+                }
+                catch (Throwable throwable) {
+                    // empty catch block
+                }
+            }
+            return;
+        }
+        if (connected && GameCanvas.mainScreen != GameCanvas.aj) {
+            charSelected = false;
+            loginAttempted = false;
+            if (loginTokens < 3 && now - lastTokenRefillAt > 5000L) {
+                loginTokens = Math.min(3, loginTokens + 1);
+                lastTokenRefillAt = now;
+            }
+        }
+    }
+
+    public static MainObject findIdArea() {
+        MainObject nearestSign = null;
+        int minDistance = Integer.MAX_VALUE;
+        int playerX = GameScreen.player.xPlayer;
+        int playerY = GameScreen.player.yPlayer;
+        for (int i = GameScreen.X.size() - 1; i >= 0; --i) {
+            int distance;
+            MainObject currentObj = (MainObject)GameScreen.X.a(i);
+            if (currentObj == null || currentObj.name == null || !currentObj.name.equals("Khu") || (distance = AutoManager.getDistance(playerX, playerY, currentObj.xPlayer, currentObj.yPlayer)) >= minDistance) continue;
+            minDistance = distance;
+            nearestSign = currentObj;
+        }
+        return nearestSign;
+    }
+
+    public static MainObject findById(int id) {
+        for (int var2 = GameScreen.X.size() - 1; var2 >= 0; --var2) {
+            MainObject var3 = (MainObject)GameScreen.X.a(var2);
+            if (var3 == null || var3.ID != id) continue;
+            return var3;
+        }
+        return null;
+    }
+
+    public static MainObject findClosestTarget2() {
+        MainObject closestObject = null;
+        int minDistance = Integer.MAX_VALUE;
+        short playerLevel = GameScreen.player.Level;
+        int minLevel = playerLevel - 4;
+        int maxLevel = playerLevel + 4;
+        for (int var2 = GameScreen.X.size() - 1; var2 >= 0; --var2) {
+            int currentDistance;
+            short targetLevel;
+            boolean isTargetValid;
+            MainObject var3 = (MainObject)GameScreen.X.a(var2);
+            if (var3 == null || var3.ID == GameScreen.player.ID) continue;
+            boolean bl = isTargetValid = var3.hp > 0 && var3.type == 1;
+            if (!isTargetValid || (targetLevel = var3.Level) < minLevel || targetLevel > maxLevel || (currentDistance = AutoManager.getDistance(GameScreen.player.xPlayer, GameScreen.player.yPlayer, var3.xPlayer, var3.yPlayer)) >= minDistance) continue;
+            minDistance = currentDistance;
+            closestObject = var3;
+        }
+        return closestObject;
+    }
+
+    public static MainObject findClosestTarget() {
+        MainObject chosen = null;
+        int minDist = Integer.MAX_VALUE;
+        for (int i = GameScreen.X.size() - 1; i >= 0; --i) {
+            int d;
+            MainObject o = (MainObject)GameScreen.X.a(i);
+            if (o == null || o == GameScreen.player || o.hp <= 0 || o.type != 1 && (o.type != 0 || o.typePk != 0) || (d = AutoManager.getDistance(GameScreen.player.xPlayer, GameScreen.player.yPlayer, o.xPlayer, o.yPlayer)) >= minDist) continue;
+            minDist = d;
+            chosen = o;
+        }
+        return chosen;
+    }
+
+    public static void autoMoRuong(int id, int delay) {
+        if (DelayTimer.canDo("autoR", delay) && idRuong != -1) {
+            AutoManager.chatPopup("Mở");
+            GlobalService.a().a((byte)21, (short)id, (short)1);
+        }
+    }
+
+    public static void autoNv() {
+        if (DelayTimer.canDo("nv", 1000L) && statusAutoNv) {
+            GlobalService.a().nhiemVu((short)nv, (byte)0, (byte)1);
+            GameCanvas.addInfoChar("Nhiệm vụ " + ++nv);
+            if (nv == 14) {
+                statusAutoNv = false;
+                nv = 2;
+                GameCanvas.addInfoChar("Đã song nhiệm vụ chào buồng");
+            }
+            GameCanvas.T = null;
+            GameCanvas.S = null;
+        }
+    }
+
+    private static void buildLevelPlan() {
+        if (planBuilt) {
+            return;
+        }
+        for (int i = 0; i < plan.length; ++i) {
+            AutoManager.plan[i] = null;
+        }
+        AutoManager.plan[1] = new LevelSpot("Vườn đào[1,3]", 330, 456);
+        AutoManager.plan[2] = new LevelSpot("Vườn đào[1,3]", 330, 456);
+        AutoManager.plan[3] = new LevelSpot("Vườn đào[1,3]", 330, 456);
+        AutoManager.plan[4] = new LevelSpot("Hầm tối[5,7]", 150, 576);
+        AutoManager.plan[5] = new LevelSpot("Hầm tối[5,7]", 150, 576);
+        AutoManager.plan[6] = new LevelSpot("Hầm tối[5,7]", 150, 576);
+        AutoManager.plan[7] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
+        AutoManager.plan[8] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
+        AutoManager.plan[9] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
+        AutoManager.plan[11] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
+        AutoManager.plan[12] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
+        AutoManager.plan[13] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
+        AutoManager.plan[14] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
+        AutoManager.plan[15] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
+        AutoManager.plan[16] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
+        AutoManager.plan[17] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
+        AutoManager.plan[18] = new LevelSpot("Rừng xương rồng[19]", 390, 117);
+        AutoManager.plan[19] = new LevelSpot("Rừng xương rồng[19]", 390, 117);
+        AutoManager.plan[21] = new LevelSpot("Suối ma[21,23]", 950, 258);
+        AutoManager.plan[22] = new LevelSpot("Suối ma[21,23]", 950, 258);
+        AutoManager.plan[23] = new LevelSpot("Suối ma[21,23]", 950, 258);
+        AutoManager.plan[24] = new LevelSpot("Ao tiên[25,27]", 185, 622);
+        AutoManager.plan[25] = new LevelSpot("Ao tiên[25,27]", 185, 622);
+        AutoManager.plan[26] = new LevelSpot("Ao tiên[25,27]", 185, 622);
+        AutoManager.plan[27] = new LevelSpot("Ao tiên[25,27]", 185, 622);
+        AutoManager.plan[28] = new LevelSpot("Dòng sông sinh đôi[27,29]", 460, 148);
+        AutoManager.plan[29] = new LevelSpot("Dòng sông sinh đôi[27,29]", 460, 148);
+        AutoManager.plan[31] = new LevelSpot("Suối cát[31,33]", 277, 166);
+        AutoManager.plan[32] = new LevelSpot("Suối cát[31,33]", 277, 166);
+        AutoManager.plan[33] = new LevelSpot("Suối cát[31,33]", 277, 166);
+        AutoManager.plan[34] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
+        AutoManager.plan[35] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
+        AutoManager.plan[36] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
+        AutoManager.plan[37] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
+        AutoManager.plan[38] = new LevelSpot("Hồ thuốc độc[39]", 562, 512);
+        AutoManager.plan[39] = new LevelSpot("Hồ thuốc độc[39]", 562, 512);
+        AutoManager.plan[41] = new LevelSpot("Mỏ đá quý[41,43,44]", 641, 499);
+        AutoManager.plan[42] = new LevelSpot("Mỏ đá quý[41,43,44]", 486, 690);
+        AutoManager.plan[43] = new LevelSpot("Mỏ đá quý[41,43,44]", 414, 228);
+        AutoManager.plan[46] = new LevelSpot("Mỏ đá quý tầng 1[45,46,47]", 882, 270);
+        AutoManager.plan[48] = new LevelSpot("Mỏ đá quý tầng 2[48,49]", 618, 384);
+        AutoManager.plan[53] = new LevelSpot("Hầm Mộ Tầng 1[51,53,54]", 367, 294);
+        AutoManager.plan[55] = new LevelSpot("Hầm Mộ Tầng 2[55,56,57]", 360, 468);
+        AutoManager.plan[58] = new LevelSpot("Hầm Mộ Tầng 3[58,59]", 444, 192);
+        AutoManager.plan[63] = new LevelSpot("Tòa thành bỏ hoang[61,62]", 822, 336);
+        AutoManager.plan[65] = new LevelSpot("Đồi cọ[63,64]", 1122, 342);
+        AutoManager.plan[67] = new LevelSpot("Pháo đài tử thần[65,66]", 486, 564);
+        AutoManager.plan[69] = new LevelSpot("Hồ cát[67]", 612, 216);
+        AutoManager.plan[71] = new LevelSpot("Hai tòa tháp[69,70]", 450, 342);
+        AutoManager.plan[74] = new LevelSpot("Đầm lầy[71,73]", 250, 624);
+        AutoManager.plan[75] = new LevelSpot("Sa mạc cổ đại[72,74]", 636, 522);
+        AutoManager.plan[79] = new LevelSpot("Dòng sông chết[75,77]", 312, 588);
+        AutoManager.plan[80] = new LevelSpot("Thác một tầng[76,78]", 0, 1);
+        AutoManager.plan[82] = new LevelSpot("Cánh đồng bí ngô[79,81]", 0, 1);
+        AutoManager.plan[84] = new LevelSpot("Thác hai tầng[80,82]", 0, 1);
+        AutoManager.plan[87] = new LevelSpot("Thác năm tầng[84,86]", 0, 1);
+        AutoManager.plan[90] = new LevelSpot("Cao nguyên gió[88,90]", 0, 1);
+        planBuilt = true;
+    }
+
+    private static LevelSpot findPlanForLevel(int lv) {
+        if (lv >= 0 && lv < plan.length && plan[lv] != null) {
+            return plan[lv];
+        }
+        LevelSpot bestIn = null;
+        double bestInDiff = Double.MAX_VALUE;
+        LevelSpot bestAbove = null;
+        double bestAboveDiff = Double.MAX_VALUE;
+        LevelSpot bestBelow = null;
+        double bestBelowDiff = Double.MAX_VALUE;
+        for (LevelSpot s : plan) {
+            if (s == null) continue;
+            double avg = (double)(s.minLv + s.maxLv) / 2.0;
+            double diff = Math.abs((double)lv - avg);
+            if (lv >= s.minLv && lv <= s.maxLv) {
+                if (!(diff < bestInDiff)) continue;
+                bestInDiff = diff;
+                bestIn = s;
+                continue;
+            }
+            if (lv < s.minLv) {
+                if (!(diff < bestAboveDiff)) continue;
+                bestAboveDiff = diff;
+                bestAbove = s;
+                continue;
+            }
+            if (!(diff < bestBelowDiff)) continue;
+            bestBelowDiff = diff;
+            bestBelow = s;
+        }
+        if (bestIn != null) {
+            return bestIn;
+        }
+        if (bestAbove != null) {
+            return bestAbove;
+        }
+        return bestBelow;
+    }
+
+    private static void setTargetFromSpot(LevelSpot s) {
+        if (s == null) {
+            return;
+        }
+        Goback.mapEnd = s.map;
+        if (s.x >= 0 && s.y >= 0) {
+            Goback.x = s.x;
+            Goback.y = s.y;
+            lastSpotX = s.x;
+            lastSpotY = s.y;
+            GameCanvas.addInfoChar("Preset bãi: " + s.map + " → (" + s.x + "," + s.y + ")");
+        } else {
+            Goback.y = -1;
+            Goback.x = -1;
+            lastSpotY = -1;
+            lastSpotX = -1;
+            GameCanvas.addInfoChar("Preset map: " + s.map + " (chưa set spot; sẽ pick bãi theo quái)");
+        }
+        Goback.resetRoute();
+        currentLevelTargetMap = s.map;
+    }
+
+    public static void enableAutoLevelFarm(boolean on) {
+        autoLevelFarm = on;
+        if (on) {
+            lastRecordedLevel = -1;
+            lastSpotY = -1;
+            lastSpotX = -1;
+            currentLevelTargetMap = null;
+            Goback.resetRoute();
+        }
+    }
+
+    public static void forceRecalcLevelRoute() {
+        lastRecordedLevel = -1;
+        lastSpotY = -1;
+        lastSpotX = -1;
+        currentLevelTargetMap = null;
+        Goback.resetRoute();
+    }
+
+    private static void refreshLevelRoutingIfNeeded() {
+        if (!autoLevelFarm || GameScreen.player == null) {
+            return;
+        }
+        AutoManager.buildLevelPlan();
+        short curLv = GameScreen.player.Level;
+        if (curLv != lastRecordedLevel || currentLevelTargetMap == null) {
+            LevelSpot pref;
+            LevelSpot levelSpot = pref = preferPlanSpots ? AutoManager.findPlanForLevel(curLv) : null;
+            if (pref != null) {
+                AutoManager.setTargetFromSpot(pref);
+            } else {
+                String best = Goback.getRecommendedMap();
+                if (best != null) {
+                    currentLevelTargetMap = best;
+                    Goback.mapEnd = best;
+                    Goback.y = -1;
+                    Goback.x = -1;
+                    Goback.resetRoute();
+                    GameCanvas.addInfoChar("Map up theo level (auto): " + best);
+                }
+            }
+            lastRecordedLevel = curLv;
+        }
+    }
+
+    private static void pickOrMaintainSpotInTargetMap() {
+        boolean needRecalc;
+        LevelSpot pref;
+        if (!autoLevelFarm) {
+            return;
+        }
+        if (currentLevelTargetMap == null) {
+            return;
+        }
+        if (!Objects.equals(GameCanvas.LoadMap.mapName, currentLevelTargetMap)) {
+            return;
+        }
+        if (preferPlanSpots && (pref = AutoManager.findPlanForLevel(GameScreen.player.Level)) != null && pref.map.equals(currentLevelTargetMap) && pref.x >= 0 && pref.y >= 0) {
+            int d;
+            if (Goback.x != pref.x || Goback.y != pref.y) {
+                Goback.x = pref.x;
+                Goback.y = pref.y;
+                lastSpotX = pref.x;
+                lastSpotY = pref.y;
+            }
+            if ((d = AutoManager.getDistance(GameScreen.player.xPlayer, GameScreen.player.yPlayer, pref.x, pref.y)) > Goback.khoangCach) {
+                AutoManager.runPlayer(pref.x, pref.y);
+            }
+            return;
+        }
+        long now = System.currentTimeMillis();
+        boolean bl = needRecalc = lastSpotX == -1 || lastSpotY == -1 || now >= nextSpotRecalcAt;
+        if (!needRecalc) {
+            int distToSpot = AutoManager.getDistance(GameScreen.player.xPlayer, GameScreen.player.yPlayer, lastSpotX, lastSpotY);
+            if (distToSpot > 120 && distToSpot > Goback.khoangCach) {
+                AutoManager.runPlayer(lastSpotX, lastSpotY);
+            }
+            return;
+        }
+        MainObject target = AutoManager.findClosestTarget2();
+        if (target == null) {
+            target = AutoManager.findClosestTarget();
+        }
+        if (target != null) {
+            lastSpotX = target.xPlayer;
+            lastSpotY = target.yPlayer;
+            Goback.x = lastSpotX;
+            Goback.y = lastSpotY;
+            int d = AutoManager.getDistance(GameScreen.player.xPlayer, GameScreen.player.yPlayer, lastSpotX, lastSpotY);
+            if (d > Goback.khoangCach) {
+                AutoManager.runPlayer(lastSpotX, lastSpotY);
+            }
+            GameCanvas.addInfoChar("Pick bãi auto: (" + lastSpotX + "," + lastSpotY + ")");
+        } else {
+            GameCanvas.addInfoChar("Không thấy quái để chọn bãi.");
+        }
+        nextSpotRecalcAt = now + 5000L;
+    }
+
+    private static boolean isOnTargetMapNow() {
+        String target = currentLevelTargetMap != null ? currentLevelTargetMap : Goback.mapEnd;
+        String cur = GameCanvas.LoadMap.mapName;
+        return cur != null && target != null && cur.equals(target);
+    }
+
+    private static boolean isInRightAreaNow() {
+        if (statusAutoK2) {
+            return LoadMap.getArea() == 2;
+        }
+        return LoadMap.getArea() == khu + 1;
+    }
+
+    private static void gotoLoginLight() {
+        statusAuto = false;
+        statusAutoPB = false;
+        statusAutoNv = false;
+        statusAutoMoRuong = false;
+        AutoManager.disableCombatHard();
+        Goback.resetRoute();
+        GameCanvas.mainScreen = GameCanvas.loginScreen;
+        GameCanvas.addInfoChar("Về màn hình đăng nhập");
+        lastLoginTry = 0L;
+        lastCharSelectTry = 0L;
+    }
+
+    public static void handleForcedLogout(String reason) {
+        long now = System.currentTimeMillis();
+        if (now - lastForcedLogoutAt < 1500L) {
+            return;
+        }
+        lastForcedLogoutAt = now;
+        try {
+            AutoManager.gotoLoginLight();
+        }
+        catch (Throwable throwable) {
+            // empty catch block
+        }
+        try {
+            String msg = reason != null && reason.length() > 0 ? reason : "Tài khoản đăng nhập ở nơi khác. Đưa về màn hình đăng nhập.";
+            GameCanvas.a(msg);
+        }
+        catch (Throwable throwable) {
+            // empty catch block
+        }
+    }
+
+    public static void update() {
+        boolean anyAutoOn;
+        boolean pbQualified;
+        AutoEquip.tick();
+        AutoManager.tatnhatnl();
+        AutoManager.updateGoldPerHourOnline();
+        AutoManager.trangthaiplayer();
+        if (DelayTimer.canDo("setSkillAuto", 5000L)) {
+            AutoManager.autoAssignCurrentGroup();
+        }
+        if (GameScreen.player != null && GameScreen.player.Action == 4 && DelayTimer.canDo("HS" + CountDie, 4000L)) {
+            if (statusDieToLogin) {
+                if (!dieJumpedToLogin) {
+                    AutoManager.logout();
+                    dieJumpedToLogin = true;
+                }
+                return;
+            }
+            if (statusHs && !statusAutoPB && !AutoPhoBan.statusAutoPb) {
+                GlobalService.a().Dynamic_Menu((short)-51, (byte)0, (byte)0);
+                GameCanvas.addInfoChar("Hồi Sinh");
+                ++CountDie;
+            } else {
+                GameCanvas.addInfoChar("Về làng");
+                GlobalService.a().goHome((byte)0);
+                ++CountDie;
+            }
+        }
+        AutoPhoBan.update();
+        if (AutoThuMo.thuMo) {
+            AutoThuMo.update();
+        }
+        if (GameScreen.player != null && GameScreen.player.Action != 4) {
+            dieJumpedToLogin = false;
+        }
+        if (GameCanvas.LoadMap != null && !Objects.equals(mapOld, GameCanvas.LoadMap.mapName)) {
+            LoadMapScreen.indexLoadMap = 0;
+            mapOld = GameCanvas.LoadMap.mapName;
+        }
+        boolean pbEnabledFlag = AutoPhoBan.statusAutoPb || statusAutoPB;
+        boolean pbOn = pbQualified = pbEnabledFlag && !AutoPhoBan.isQuotaReached() && AutoPhoBan.isInScheduleNow();
+        boolean tmOn = AutoThuMo.thuMo;
+        boolean farmOn = statusAuto;
+        boolean sellOn = AutoBanDo.sellingNow || AutoBanDo.sellWhenFullBag;
+        boolean buyOn = AutoHpMp.enabled || AutoHpMp.isBusy();
+        boolean bl = anyAutoOn = farmOn || pbOn || tmOn || statusAutoMoRuong || statusAutoNv || sellOn || buyOn;
+        if (!anyAutoOn) {
+            AutoManager.disableCombatHard();
+            return;
+        }
+        AutoManager.enableAutoPotion();
+        AutoManager.enableAutoLootAll();
+        AutoCuongHoa.updateAutoCuongHoa();
+        if (statusAutoMoRuong) {
+            AutoManager.autoMoRuong(idRuong, ruongDelay);
+        }
+        if (statusAutoNv) {
+            AutoManager.autoNv();
+        }
+        if (Goback.isRoutingActive()) {
+            AutoManager.disableCombatHard();
+        }
+        Goback.goToMap();
+        if (autoRunLLVOnStart) {
+            AutoManager.autoRunToLangLuaVang();
+        }
+        AutoManager.tickSmartRunner();
+        AutoBanDo.update();
+        AutoHpMp.update();
+        if (AutoBanDo.sellingNow || AutoHpMp.isBusy()) {
+            AutoManager.disableCombatHard();
+            return;
+        }
+        if (pbOn || tmOn) {
+            return;
+        }
+        if (!farmOn) {
+            AutoManager.disableCombatHard();
+            return;
+        }
+        AutoManager.refreshLevelRoutingIfNeeded();
+        AutoManager.checkLevel();
+        if (!Goback.isRoutingActive()) {
+            AutoManager.autoCongTiemNang();
+        }
+        boolean stillRouting = Goback.isRoutingActive();
+        boolean onTargetMap = AutoManager.isOnTargetMapNow();
+        boolean rightArea = AutoManager.isInRightAreaNow();
+        if (!stillRouting && onTargetMap) {
+            AutoManager.pickOrMaintainSpotInTargetMap();
+            if (rightArea) {
+                int[] learnedIds;
+                AutoManager.enableCombat();
+                if (DelayTimer.canDo("cast", 550L) && (learnedIds = AutoManager.getLearnedSkillIdsType0()).length > 0) {
+                    MainObject focus;
+                    MainObject mainObject = focus = GameScreen.ObjFocus != null ? GameScreen.ObjFocus : AutoManager.findClosestTarget2();
+                    if (focus != null) {
+                        try {
+                            AutoManager.useSkillOnTarget(learnedIds[0], focus);
+                        }
+                        catch (Exception exception) {}
+                    }
+                }
+            } else {
+                AutoManager.disableCombatHard();
+            }
+        } else {
+            AutoManager.disableCombatHard();
+            AutoManager.tickSmartRunner();
+        }
+    }
+
+    public static void runPlayer(int x, int y) {
+        int[] near2;
+        int[] near;
+        Player p = GameScreen.player;
+        if (p == null) {
+            return;
+        }
+        if (p.Action != 0) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (!DelayTimer.canDo("run_main", 1000L) || now < nextRepathAt) {
+            return;
+        }
+        lastTargetX = x;
+        lastTargetY = y;
+        short[] path = AutoManager.tryPathToPx(x, y, 300);
+        if ((path == null || path.length == 0 || path.length == 301) && (near = AutoManager.findReachableAroundPx(x, y, 12, 6)) != null) {
+            path = AutoManager.tryPathToPx(near[0], near[1], 450);
+        }
+        if ((path == null || path.length == 0 || path.length == 301 || path.length == 451) && (near2 = AutoManager.findReachableAroundPx(x, y, 16, 10)) != null) {
+            path = AutoManager.tryPathToPx(near2[0], near2[1], 450);
+        }
+        if (path == null || path.length == 0 || path.length == 301 || path.length == 451) {
+            p.cv = null;
+            p.cq = 0;
+            GameCanvas.addInfoChar("Không tìm được đường tới (" + lastTargetX + "," + lastTargetY + ")");
+            nextRepathAt = now + 500L;
+            return;
+        }
+        p.S();
+        p.p_();
+        p.cv = path;
+        p.cq = 0;
+        p.br = p.xPlayer;
+        p.bs = p.yPlayer;
+        stuckTicks = 0;
+        lastMoveX = p.xPlayer;
+        lastMoveY = p.yPlayer;
+        lastProgressAt = now;
+        lastTickAt = now;
+        nextRepathAt = now + 500L;
+    }
+
+    public static void tickSmartRunner() {
+        short[] hopPath;
+        int[] hop;
+        int[] near;
+        boolean progressed;
+        Player p = GameScreen.player;
+        if (p == null) {
+            return;
+        }
+        if (p.cv == null) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (lastTickAt != 0L && now - lastTickAt < 80L) {
+            return;
+        }
+        lastTickAt = now;
+        if (p.Action != 0) {
+            stuckTicks = 0;
+            return;
+        }
+        int dx = Math.abs(p.xPlayer - lastMoveX);
+        int dy = Math.abs(p.yPlayer - lastMoveY);
+        boolean bl = progressed = dx > 6 || dy > 6;
+        if (progressed) {
+            lastMoveX = p.xPlayer;
+            lastMoveY = p.yPlayer;
+            lastProgressAt = now;
+            stuckTicks = 0;
+            return;
+        }
+        if (++stuckTicks < 4) {
+            return;
+        }
+        if (now < nextRepathAt) {
+            return;
+        }
+        int tx = lastTargetX;
+        int ty = lastTargetY;
+        short[] newPath = AutoManager.tryPathToPx(tx, ty, 300);
+        if ((newPath == null || newPath.length == 0 || newPath.length == 301) && (near = AutoManager.findReachableAroundPx(tx, ty, 12, 8)) != null) {
+            newPath = AutoManager.tryPathToPx(near[0], near[1], 450);
+        }
+        if ((newPath == null || newPath.length == 0 || newPath.length == 301 || newPath.length == 451) && (hop = AutoManager.findReachableAroundPx(p.xPlayer, p.yPlayer, 12, 4)) != null && (hopPath = AutoManager.tryPathToPx(hop[0], hop[1], 80)) != null && hopPath.length > 0 && hopPath.length != 81) {
+            p.S();
+            p.p_();
+            p.cv = hopPath;
+            p.cq = 0;
+            p.br = p.xPlayer;
+            p.bs = p.yPlayer;
+            GameCanvas.addInfoChar("Unstuck hop…");
+            stuckTicks = 0;
+            nextRepathAt = now + 350L;
+            return;
+        }
+        if (newPath != null && newPath.length > 0 && newPath.length != 301 && newPath.length != 451) {
+            p.S();
+            p.p_();
+            p.cv = newPath;
+            p.cq = 0;
+            p.br = p.xPlayer;
+            p.bs = p.yPlayer;
+            GameCanvas.addInfoChar("Re-path…");
+            stuckTicks = 0;
+            lastMoveX = p.xPlayer;
+            lastMoveY = p.yPlayer;
+            lastProgressAt = now;
+            nextRepathAt = now + 350L;
+        } else {
+            p.cv = null;
+            p.cq = 0;
+            GameCanvas.addInfoChar("Đường bị chặn, tạm dừng.");
+            stuckTicks = 0;
+            nextRepathAt = now + 800L;
+        }
+    }
+
+    private static short[] tryPathToPx(int px, int py, int pathLimit) {
+        Player p = GameScreen.player;
+        if (p == null) {
+            return null;
+        }
+        int sx = p.xPlayer / LoadMap.s;
+        int sy = p.yPlayer / LoadMap.s;
+        int tx = px / LoadMap.s;
+        int ty = py / LoadMap.s;
+        try {
+            return GameCanvas.ae.b(tx, ty, sx, sy, pathLimit);
+        }
+        catch (Exception ignore) {
+            return null;
+        }
+    }
+
+    private static int[] findReachableAroundPx(int x, int y, int stepPx, int rings) {
+        int[][] DIR8 = new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+        if (AutoManager.isReachablePx(x, y)) {
+            return new int[]{x, y};
+        }
+        for (int r = 1; r <= rings; ++r) {
+            int R = r * stepPx;
+            for (int[] d : DIR8) {
+                int nx = x + d[0] * R;
+                int ny = y + d[1] * R;
+                if (!AutoManager.isReachablePx(nx, ny)) continue;
+                return new int[]{nx, ny};
+            }
+            for (int i = -R; i <= R; i += stepPx) {
+                int nx1 = x + i;
+                int ny1 = y - R;
+                int nx2 = x + i;
+                int ny2 = y + R;
+                int nx3 = x - R;
+                int ny3 = y + i;
+                int nx4 = x + R;
+                int ny4 = y + i;
+                if (AutoManager.isReachablePx(nx1, ny1)) {
+                    return new int[]{nx1, ny1};
+                }
+                if (AutoManager.isReachablePx(nx2, ny2)) {
+                    return new int[]{nx2, ny2};
+                }
+                if (AutoManager.isReachablePx(nx3, ny3)) {
+                    return new int[]{nx3, ny3};
+                }
+                if (!AutoManager.isReachablePx(nx4, ny4)) continue;
+                return new int[]{nx4, ny4};
+            }
+        }
+        return null;
+    }
+
+    private static boolean isReachablePx(int px, int py) {
+        short[] t = AutoManager.tryPathToPx(px, py, 120);
+        return t != null && t.length > 0 && t.length != 121;
+    }
+
+    public static int getDistance(int x1, int y1, int x2, int y2) {
+        int dx = x1 - x2;
+        int dy = y1 - y2;
+        int distanceSquared = dx * dx + dy * dy;
+        return (int)Math.sqrt(distanceSquared);
+    }
+
+    public static void autoCongTiemNang() {
+        if (!autoCongTiemNangEnabled) {
+            return;
+        }
+        if (!DelayTimer.canDo("autoCongTN", 10000L)) {
+            return;
+        }
+        Player p = GameScreen.player;
+        if (p == null) {
+            return;
+        }
+        if (Player.a <= 0) {
+            return;
+        }
+        switch (p.bK) {
+            case 0: 
+            case 1: {
+                GlobalService.a().congTiemNang((byte)0, (byte)0, (short)5);
+                GlobalService.a().congTiemNang((byte)1, (byte)2, (short)1);
+                GlobalService.a().congTiemNang((byte)1, (byte)4, (short)1);
+                GlobalService.a().congTiemNang((byte)1, (byte)6, (short)1);
+                GlobalService.a().congTiemNang((byte)1, (byte)8, (short)1);
+                break;
+            }
+            case 2: 
+            case 3: {
+                GlobalService.a().congTiemNang((byte)0, (byte)3, (short)5);
+                GlobalService.a().congTiemNang((byte)1, (byte)2, (short)1);
+                GlobalService.a().congTiemNang((byte)1, (byte)4, (short)1);
+                GlobalService.a().congTiemNang((byte)1, (byte)6, (short)1);
+                GlobalService.a().congTiemNang((byte)1, (byte)8, (short)1);
+                break;
+            }
+            default: {
+                GameCanvas.addInfoChar("Class không hỗ trợ auto cộng tiềm năng: " + p.bK);
+            }
+        }
+    }
+
+    public static void logPortals() {
+        int var2 = LoadMap.vecPointChange.size();
+        for (int var4 = 0; var4 < var2; ++var4) {
+            class_cq var29 = (class_cq)LoadMap.vecPointChange.a(var4);
+            if (var29 == null) continue;
+            System.out.println(var29.name + " | " + var29.PointX + " | " + var29.PointY + " | " + var29.n);
+        }
+    }
+
+    public static void onSystemMessage(String msg) {
+        boolean isThanKhiTrang;
+        if (msg == null) {
+            return;
+        }
+        String raw = msg.trim();
+        if (raw.length() == 0) {
+            return;
+        }
+        String s = raw.toLowerCase();
+        if (s.indexOf("sai tên đăng nhập hoặc mật khẩu") >= 0 || s.indexOf("sai ten dang nhap hoac mat khau") >= 0 || s.indexOf("sai tên đăng nhập") >= 0 || s.indexOf("sai ten dang nhap") >= 0) {
+            autoLoginBlockUntil = System.currentTimeMillis() + 1800000L;
+            autoLoginBlockReason = "Sai TK/MK";
+            loginAttempted = false;
+            charSelected = false;
+            backoffStep = 0;
+            loginTokens = 0;
+            nextLoginAttemptAt = autoLoginBlockUntil;
+            nextCharSelectAt = autoLoginBlockUntil;
+            try {
+                GameCanvas.addInfoChar("AutoLogin: khóa 30p (Sai TK/MK)");
+            }
+            catch (Throwable throwable) {
+                // empty catch block
+            }
+            return;
+        }
+        boolean bl = isThanKhiTrang = s.indexOf("chức năng rớt nguyên liệu thần khí trắng") >= 0 || s.indexOf("chuc nang rot nguyen lieu than khi trang") >= 0 || s.indexOf("than khi trang") >= 0 && s.indexOf("rớt nguyên liệu") >= 0 || s.indexOf("than khi trang") >= 0 && s.indexOf("rot nguyen lieu") >= 0;
+        if (isThanKhiTrang) {
+            if (s.indexOf("đã được mở") >= 0 || s.indexOf("da duoc mo") >= 0) {
+                sawTatnlOpened = true;
+            }
+            if (s.indexOf("đã được đóng") >= 0 || s.indexOf("da duoc dong") >= 0) {
+                sawTatnlClosed = true;
+            }
+        }
+    }
+
+    public static int getCurrentSpotX() {
+        return Goback.x != -1 ? Goback.x : lastSpotX;
+    }
+
+    public static int getCurrentSpotY() {
+        return Goback.y != -1 ? Goback.y : lastSpotY;
+    }
+
+    public static String getCurrentTargetMap() {
+        return currentLevelTargetMap;
+    }
+
+    static {
+        CountDie = 0;
+        statusAuto = false;
+        statusAutoRandomK = false;
+        isDebug = false;
+        statusHs = false;
+        statusDieToLogin = false;
+        statusAutoLogin = true;
+        check123 = false;
+        statusAutoPB = false;
+        statusAutoPBLoop = false;
+        statusAutoNv = false;
+        statusAutoMoRuong = false;
+        statusAutoK2 = false;
+        isShow = true;
+        autoCongTiemNangEnabled = true;
+        mapOld = "map";
+        _tatnhatnl_ran = false;
+        hideMonsterImages = true;
+        grayMode = true;
+        charPlayer = 0;
+        lastLoginTry = 0L;
+        lastCharSelectTry = 0L;
+        lastDisconnectAt = 0L;
+        wasConnected = false;
+        autoLoginBlockUntil = 0L;
+        autoLoginBlockReason = "";
+        loginTokens = 2;
+        lastTokenRefillAt = 0L;
+        backoffStep = 0;
+        nextLoginAttemptAt = 0L;
+        nextCharSelectAt = 0L;
+        loginAttempted = false;
+        charSelected = false;
+        deviceUniqueId = null;
+        nextRepathAt = 0L;
+        lastMoveX = -1;
+        lastMoveY = -1;
+        lastProgressAt = 0L;
+        lastTargetX = -1;
+        lastTargetY = -1;
+        stuckTicks = 0;
+        lastTickAt = 0L;
+        tatnlState = 0;
+        sawTatnlOpened = false;
+        sawTatnlClosed = false;
+        nv = 2;
+        idRuong = 4863;
+        ruongDelay = 300;
+        khu = 0;
+        diemSoNhanVat = new Hashtable();
+        diemSoNhanVat.put("Rương ngựa chiến", 4862);
+        diemSoNhanVat.put("Rương đá vô cực", 4863);
+        diemSoNhanVat.put("Rương chouchou", 4864);
+        diemSoNhanVat.put("Rương cánh mà thuật", 4865);
+        diemSoNhanVat.put("Rương cánh ngữ sắc", 4866);
+        diemSoNhanVat.put("Rương trạng bị thú", 4867);
+        autoLevelFarm = false;
+        lastRecordedLevel = -1;
+        currentLevelTargetMap = null;
+        lastSpotX = -1;
+        lastSpotY = -1;
+        nextSpotRecalcAt = 0L;
+        hpPercent = 0;
+        mpPercent = 0;
+        hpPercentOld = 0;
+        mpPercentOld = 0;
+        settingAutoGetItem = 0;
+        settingAutoGetItemOld = 0;
+        autoRunLLVOnStart = false;
+        autoLLVCode = "LANGHAITAC";
+        autoLLVInitialized = false;
+        autoLLVAtTarget = false;
+        levelOld = 0;
+        goldOnlineStartMs = 0L;
+        goldLastValue = -1L;
+        goldGainedTotal = 0L;
+        goldPerHourOnline = 0L;
+        plan = new LevelSpot[200];
+        planBuilt = false;
+        preferPlanSpots = true;
+        headless = true;
+        lastPacketCount = 0;
+        lastPacketCheckTime = 0L;
+        isNetLag = false;
+        consecutiveFastDrops = 0;
+        lastConnectedAt = 0L;
+        lastConnectStateChangeAt = 0L;
+        lastIsConnected = false;
+        hardLockUntil = 0L;
+        _rng = new Random();
+        lastGoldSent = -1L;
+        lastGoldPerHourSent = -1L;
+        tcpAccUser = "";
+        tcpAccLoggingIn = false;
+        tcpAccUpdatedAt = 0L;
+        lastDynMenuId = 0;
+        lastDynMenuP1 = 0;
+        lastDynMenuP2 = 0;
+        lastDynMenuAt = 0L;
+        lastPortalDumpAt = 0L;
+        lastSentScreen = "";
+        lastSentConn = -1;
+        lastSentAcc = "";
+        lastSentAccLogin = -1;
+        lastSentGold = -1L;
+        lastSentGoldH = -1L;
+        lastForceSendAt = 0L;
+        showMenuHud = true;
+        lastMenuTitle = "";
+        lastMenuLines = new String[12];
+        lastMenuLineCount = 0;
+        dieJumpedToLogin = false;
+        lastForcedLogoutAt = 0L;
+    }
+
+    private static class ParseResult {
+        final String value;
+        final int next;
+
+        ParseResult(String v, int n) {
+            this.value = v;
+            this.next = n;
+        }
+    }
+
+    private static class LevelSpot {
+        final String map;
+        final int x;
+        final int y;
+        final int minLv;
+        final int maxLv;
+
+        LevelSpot(String map, int x, int y) {
+            this.map = map;
+            this.x = x;
+            this.y = y;
+            int[] rng = AutoManager.parseLevelRange(map);
+            this.minLv = rng[0];
+            this.maxLv = rng[1];
+        }
+    }
+}
