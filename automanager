@@ -187,7 +187,8 @@ public class AutoManager {
     private static boolean dieJumpedToLogin;
     private static long lastForcedLogoutAt;
     private static final long FORCED_LOGOUT_COOLDOWN_MS = 1500L;
-
+// Override tọa độ farm theo level từ config.txt
+private static Hashtable<Integer, int[]> levelSpotOverride = new Hashtable<Integer, int[]>();
     public static void sendMessageToTcp(String msg) {
         TcpClient client = TcpClient.getInstance();
         client.sendMessage(msg);
@@ -522,320 +523,367 @@ public class AutoManager {
         return s == null ? null : s.trim();
     }
 
-    private static void applyKeyValue(String keyRaw, String valueRaw) {
-        String value;
-        String key = keyRaw == null ? "" : keyRaw.trim();
-        String string = value = valueRaw == null ? "" : valueRaw.trim();
-        if (key.length() == 0) {
+private static void applyKeyValue(String keyRaw, String valueRaw) {
+    String value;
+    String key = keyRaw == null ? "" : keyRaw.trim();
+    String string = value = valueRaw == null ? "" : valueRaw.trim();
+    
+    if (key.length() == 0) {
+        return;
+    }
+    
+    try {
+        if (Objects.equals(key, "auto_farm_enabled") && GameScreen.player != null) {
+            GameScreen.player.cm = key + " = " + value;
+        }
+        
+        if ("auto_farm_enabled".equals(key)) {
+            statusAuto = AutoManager.parseBool01(value);
             return;
         }
-        try {
-            if (Objects.equals(key, "auto_farm_enabled") && GameScreen.player != null) {
-                GameScreen.player.cm = key + " = " + value;
+        
+        // ==============================================================
+        // XỬ LÝ FARM_SPOT TRƯỚC SWITCH (để tránh chạy vào default)
+        // ==============================================================
+        if (keyRaw != null && keyRaw.toLowerCase().startsWith("farm_spot_")) {
+            try {
+                String fullKey = keyRaw.trim();
+                int equalPos = fullKey.indexOf('=');
+                
+                if (equalPos > 10) {
+                    String levelStr = fullKey.substring(10, equalPos);
+                    int level = Integer.parseInt(levelStr.trim());
+
+                    String coordStr = fullKey.substring(equalPos + 1).trim();
+                    if (coordStr.isEmpty() && !valueRaw.trim().isEmpty()) {
+                        coordStr = valueRaw.trim();
+                    }
+
+                    String[] coords = coordStr.split(":");
+                    if (coords.length == 2) {
+                        int x = Integer.parseInt(coords[0].trim());
+                        int y = Integer.parseInt(coords[1].trim());
+
+                        levelSpotOverride.put(level, new int[]{x, y});
+                        System.out.println("✓ Override spot level " + level + " → (" + x + "," + y + ")");
+
+                        planBuilt = false;
+                        if (autoLevelFarm) {
+                            lastRecordedLevel = -1;
+                            GameCanvas.addInfoChar("Đổi bãi farm level " + level + " → (" + x + "," + y + ")");
+                        }
+                    } else {
+                        System.out.println("✗ Lỗi format tọa độ level " + level + ": cần X:Y");
+                    }
+                } else {
+                    System.out.println("✗ Lỗi format farm_spot: " + fullKey);
+                }
+            } catch (Exception e) {
+                System.out.println("✗ Lỗi parse farm_spot: " + keyRaw + " | " + e.toString());
             }
-            if ("auto_farm_enabled".equals(key)) {
-                statusAuto = AutoManager.parseBool01(value);
-                return;
+            return; // ← QUAN TRỌNG: return ngay để không chạy xuống switch
+        }
+        // ==============================================================
+        
+        switch (key) {
+            case "auto_change_area": {
+                khu = AutoManager.parseIntSafe(value, 1) - 1;
+                break;
             }
-            switch (key) {
-                case "auto_change_area": {
-                    khu = AutoManager.parseIntSafe(value, 1) - 1;
+            case "auto_change_area_random": {
+                if (AutoManager.parseBool01(value)) {
+                    khu = 99;
+                    statusAutoRandomK = true;
                     break;
                 }
-                case "auto_change_area_random": {
-                    if (AutoManager.parseBool01(value)) {
-                        khu = 99;
-                        statusAutoRandomK = true;
-                        break;
-                    }
-                    statusAutoRandomK = false;
+                statusAutoRandomK = false;
+                break;
+            }
+            case "auto_get_current_map": {
+                if ((AutoManager.parseBool01(value) || "auto_get_current_map".equals(value)) && GameScreen.player != null && GameCanvas.LoadMap != null) {
+                    AutoManager.sendMessageToTcp("auto=x_y_coord:" + GameScreen.player.xPlayer + "," + GameScreen.player.yPlayer + "|map_up_type:" + Goback.findMapName(GameCanvas.LoadMap.mapName, 1) + "|auto_change_area:" + LoadMap.getArea());
+                }
+                break;
+            }
+            case "map_up_type": {
+                Goback.mapEnd = Goback.findMapName(value, 0);
+                break;
+            }
+            case "x_y_coord": {
+                String[] data = value.split(",");
+                if (data.length >= 2) {
+                    Goback.x = AutoManager.parseIntSafe(data[0], Goback.x);
+                    Goback.y = AutoManager.parseIntSafe(data[1], Goback.y);
+                }
+                break;
+            }
+            case "auto_up_range": {
+                Goback.khoangCach = AutoManager.parseIntSafe(value, Goback.khoangCach);
+                break;
+            }
+            case "auto_set_skill": {
+                if (AutoManager.parseBool01(value)) {
+                    AutoManager.autoAssignCurrentGroup();
+                }
+                break;
+            }
+            case "auto_up_horse": {
+                break;
+            }
+            case "auto_heal_hp": {
+                hpPercent = AutoManager.parseIntSafe(value, hpPercent);
+                break;
+            }
+            case "auto_heal_mp": {
+                mpPercent = AutoManager.parseIntSafe(value, mpPercent);
+                break;
+            }
+            case "auto_up_hs": {
+                statusHs = AutoManager.parseBool01(value);
+                break;
+            }
+            case "get_item_type": {
+                settingAutoGetItem = AutoManager.parseIntSafe(value, settingAutoGetItem);
+                break;
+            }
+            case "auto_level_farm": {
+                autoLevelFarm = AutoManager.parseBool01(value);
+                if (autoLevelFarm) {
+                    lastRecordedLevel = -1;
+                    lastSpotY = -1;
+                    lastSpotX = -1;
+                    currentLevelTargetMap = null;
+                    Goback.resetRoute();
+                }
+                break;
+            }
+            case "prefer_plan_spots": {
+                preferPlanSpots = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_level_recalc": {
+                if (AutoManager.parseBool01(value)) {
+                    AutoManager.forceRecalcLevelRoute();
+                }
+                break;
+            }
+            case "auto_buy_hpmps_enable": {
+                AutoHpMp.enabled = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_buy_map": {
+                try {
+                    AutoHpMp.BUY_MAP = value;
+                }
+                catch (Throwable data) {}
+                break;
+            }
+            case "auto_buy_open_shop_id": {
+                try {
+                    AutoHpMp.OPEN_SHOP_ID = (short)AutoManager.parseIntSafe(value, AutoHpMp.OPEN_SHOP_ID);
+                }
+                catch (Throwable data) {}
+                break;
+            }
+            case "auto_buy_after_buy_id": {
+                try {
+                    AutoHpMp.AFTER_BUY_ID = (short)AutoManager.parseIntSafe(value, AutoHpMp.AFTER_BUY_ID);
+                }
+                catch (Throwable data) {}
+                break;
+            }
+            case "auto_buy_only_missing": {
+                try {
+                    AutoHpMp.ONLY_MISSING = AutoManager.parseBool01(value);
+                }
+                catch (Throwable data) {}
+                break;
+            }
+            case "auto_buy_hp_id": {
+                AutoHpMp.HP_TEMPLATE_ID = AutoManager.parseIntSafe(value, AutoHpMp.HP_TEMPLATE_ID);
+                break;
+            }
+            case "auto_buy_mp_id": {
+                AutoHpMp.MP_TEMPLATE_ID = AutoManager.parseIntSafe(value, AutoHpMp.MP_TEMPLATE_ID);
+                break;
+            }
+            case "auto_buy_hp_qty": {
+                AutoHpMp.BUY_HP_QTY = (short)AutoManager.parseIntSafe(value, AutoHpMp.BUY_HP_QTY);
+                break;
+            }
+            case "auto_buy_mp_qty": {
+                AutoHpMp.BUY_MP_QTY = (short)AutoManager.parseIntSafe(value, AutoHpMp.BUY_MP_QTY);
+                break;
+            }
+            case "auto_cuonghoa_level": {
+                AutoCuongHoa.cuongHoaTargetLevel = AutoManager.parseIntSafe(value, AutoCuongHoa.cuongHoaTargetLevel);
+                break;
+            }
+            case "auto_cuonghoa_enable": {
+                if (AutoManager.parseBool01(value)) {
+                    int target = AutoCuongHoa.cuongHoaTargetLevel > 0 ? AutoCuongHoa.cuongHoaTargetLevel : 1;
+                    AutoCuongHoa.startAutoCuongHoa(target);
                     break;
                 }
-                case "auto_get_current_map": {
-                    if ((AutoManager.parseBool01(value) || "auto_get_current_map".equals(value)) && GameScreen.player != null && GameCanvas.LoadMap != null) {
-                        AutoManager.sendMessageToTcp("auto=x_y_coord:" + GameScreen.player.xPlayer + "," + GameScreen.player.yPlayer + "|map_up_type:" + Goback.findMapName(GameCanvas.LoadMap.mapName, 1) + "|auto_change_area:" + LoadMap.getArea());
-                    }
+                AutoCuongHoa.stopAutoCuongHoa();
+                break;
+            }
+            case "auto_cuonghoa_by_color": {
+                AutoCuongHoa.autoCuongHoaByColor = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_cuonghoa_color": {
+                AutoCuongHoa.autoCuongHoaColor = AutoManager.parseIntSafe(value, AutoCuongHoa.autoCuongHoaColor);
+                break;
+            }
+            case "auto_sell_enable": {
+                statusAutoBanDo2 = AutoBanDo.sellWhenFullBag = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_sell_color": 
+            case "auto_sell_color_delete": {
+                colorDelete = AutoBanDo.colorDelete = AutoManager.parseIntSafe(value, AutoBanDo.colorDelete);
+                break;
+            }
+            case "auto_sell_start": {
+                if (AutoManager.parseBool01(value)) {
+                    AutoBanDo.startSellNow();
+                    statusAutoBanDo = true;
                     break;
                 }
-                case "map_up_type": {
-                    Goback.mapEnd = Goback.findMapName(value, 0);
+                AutoBanDo.stopNow();
+                statusAutoBanDo = false;
+                break;
+            }
+            case "auto_open_chest_enable": {
+                statusAutoMoRuong = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_open_chest_id": {
+                idRuong = AutoManager.parseIntSafe(value, idRuong);
+                break;
+            }
+            case "auto_open_chest_delay": {
+                ruongDelay = AutoManager.parseIntSafe(value, ruongDelay);
+                break;
+            }
+            case "auto_nv_enable": {
+                statusAutoNv = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_nv_reset": {
+                nv = AutoManager.parseIntSafe(value, nv);
+                break;
+            }
+            case "auto_pb_enable": {
+                statusAutoPB = AutoPhoBan.statusAutoPb = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_pb_loop": {
+                statusAutoPBLoop = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_pb_limit": {
+                AutoPhoBan.pbRunLimit = AutoManager.parseIntSafe(value, AutoPhoBan.pbRunLimit);
+                break;
+            }
+            case "auto_pb_schedule_enable": {
+                AutoPhoBan.pbScheduleEnabled = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_pb_time_start": {
+                int[] t = AutoManager.parseTimeHHMM(value);
+                if (t != null) {
+                    AutoPhoBan.pbStartH = t[0];
+                    AutoPhoBan.pbStartM = t[1];
+                }
+                break;
+            }
+            case "auto_pb_time_end": {
+                int[] t = AutoManager.parseTimeHHMM(value);
+                if (t != null) {
+                    AutoPhoBan.pbEndH = t[0];
+                    AutoPhoBan.pbEndM = t[1];
+                }
+                break;
+            }
+            case "auto_pb_time2_enable": {
+                AutoPhoBan.pbSchedule2Enabled = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_pb_time2_start": {
+                int[] t = AutoManager.parseTimeHHMM(value);
+                if (t != null) {
+                    AutoPhoBan.pb2StartH = t[0];
+                    AutoPhoBan.pb2StartM = t[1];
+                }
+                break;
+            }
+            case "auto_pb_time2_end": {
+                int[] t = AutoManager.parseTimeHHMM(value);
+                if (t != null) {
+                    AutoPhoBan.pb2EndH = t[0];
+                    AutoPhoBan.pb2EndM = t[1];
+                }
+                break;
+            }
+            case "auto_pb_auto_new_day": {
+                System.out.println("Key chưa implement: auto_pb_auto_new_day = " + value);
+                break;
+            }
+            case "map_thu_mo": {
+                if ("999".equals(value)) {
+                    AutoThuMo.thuMo = false;
+                    AutoThuMo.mapThuMo = "no";
+                    Goback.resetRoute();
                     break;
                 }
-                case "x_y_coord": {
-                    String[] data = value.split(",");
-                    if (data.length >= 2) {
-                        Goback.x = AutoManager.parseIntSafe(data[0], Goback.x);
-                        Goback.y = AutoManager.parseIntSafe(data[1], Goback.y);
-                    }
-                    break;
+                String mapName = AutoThuMo.findMapName(value, 0);
+                if (mapName != null) {
+                    Goback.mapEnd = mapName;
+                    AutoThuMo.mapThuMo = mapName;
+                    AutoThuMo.thuMo = true;
+                    Goback.resetRoute();
                 }
-                case "auto_up_range": {
-                    Goback.khoangCach = AutoManager.parseIntSafe(value, Goback.khoangCach);
-                    break;
+                break;
+            }
+            case "auto_thumo_enable": {
+                AutoThuMo.thuMo = AutoManager.parseBool01(value);
+                if (!AutoThuMo.thuMo) {
+                    AutoThuMo.mapThuMo = "no";
+                    Goback.resetRoute();
                 }
-                case "auto_set_skill": {
-                    if (AutoManager.parseBool01(value)) {
-                        AutoManager.autoAssignCurrentGroup();
-                    }
-                    break;
-                }
-                case "auto_up_horse": {
-                    break;
-                }
-                case "auto_heal_hp": {
-                    hpPercent = AutoManager.parseIntSafe(value, hpPercent);
-                    break;
-                }
-                case "auto_heal_mp": {
-                    mpPercent = AutoManager.parseIntSafe(value, mpPercent);
-                    break;
-                }
-                case "auto_up_hs": {
-                    statusHs = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "get_item_type": {
-                    settingAutoGetItem = AutoManager.parseIntSafe(value, settingAutoGetItem);
-                    break;
-                }
-                case "auto_level_farm": {
-                    autoLevelFarm = AutoManager.parseBool01(value);
-                    if (autoLevelFarm) {
-                        lastRecordedLevel = -1;
-                        lastSpotY = -1;
-                        lastSpotX = -1;
-                        currentLevelTargetMap = null;
-                        Goback.resetRoute();
-                    }
-                    break;
-                }
-                case "prefer_plan_spots": {
-                    preferPlanSpots = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_level_recalc": {
-                    if (AutoManager.parseBool01(value)) {
-                        AutoManager.forceRecalcLevelRoute();
-                    }
-                    break;
-                }
-                case "auto_buy_hpmps_enable": {
-                    AutoHpMp.enabled = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_buy_map": {
-                    try {
-                        AutoHpMp.BUY_MAP = value;
-                    }
-                    catch (Throwable data) {}
-                    break;
-                }
-                case "auto_buy_open_shop_id": {
-                    try {
-                        AutoHpMp.OPEN_SHOP_ID = (short)AutoManager.parseIntSafe(value, AutoHpMp.OPEN_SHOP_ID);
-                    }
-                    catch (Throwable data) {}
-                    break;
-                }
-                case "auto_buy_after_buy_id": {
-                    try {
-                        AutoHpMp.AFTER_BUY_ID = (short)AutoManager.parseIntSafe(value, AutoHpMp.AFTER_BUY_ID);
-                    }
-                    catch (Throwable data) {}
-                    break;
-                }
-                case "auto_buy_only_missing": {
-                    try {
-                        AutoHpMp.ONLY_MISSING = AutoManager.parseBool01(value);
-                    }
-                    catch (Throwable data) {}
-                    break;
-                }
-                case "auto_buy_hp_id": {
-                    AutoHpMp.HP_TEMPLATE_ID = AutoManager.parseIntSafe(value, AutoHpMp.HP_TEMPLATE_ID);
-                    break;
-                }
-                case "auto_buy_mp_id": {
-                    AutoHpMp.MP_TEMPLATE_ID = AutoManager.parseIntSafe(value, AutoHpMp.MP_TEMPLATE_ID);
-                    break;
-                }
-                case "auto_buy_hp_qty": {
-                    AutoHpMp.BUY_HP_QTY = (short)AutoManager.parseIntSafe(value, AutoHpMp.BUY_HP_QTY);
-                    break;
-                }
-                case "auto_buy_mp_qty": {
-                    AutoHpMp.BUY_MP_QTY = (short)AutoManager.parseIntSafe(value, AutoHpMp.BUY_MP_QTY);
-                    break;
-                }
-                case "auto_cuonghoa_level": {
-                    AutoCuongHoa.cuongHoaTargetLevel = AutoManager.parseIntSafe(value, AutoCuongHoa.cuongHoaTargetLevel);
-                    break;
-                }
-                case "auto_cuonghoa_enable": {
-                    if (AutoManager.parseBool01(value)) {
-                        int target = AutoCuongHoa.cuongHoaTargetLevel > 0 ? AutoCuongHoa.cuongHoaTargetLevel : 1;
-                        AutoCuongHoa.startAutoCuongHoa(target);
-                        break;
-                    }
-                    AutoCuongHoa.stopAutoCuongHoa();
-                    break;
-                }
-                case "auto_cuonghoa_by_color": {
-                    AutoCuongHoa.autoCuongHoaByColor = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_cuonghoa_color": {
-                    AutoCuongHoa.autoCuongHoaColor = AutoManager.parseIntSafe(value, AutoCuongHoa.autoCuongHoaColor);
-                    break;
-                }
-                case "auto_sell_enable": {
-                    statusAutoBanDo2 = AutoBanDo.sellWhenFullBag = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_sell_color": 
-                case "auto_sell_color_delete": {
-                    colorDelete = AutoBanDo.colorDelete = AutoManager.parseIntSafe(value, AutoBanDo.colorDelete);
-                    break;
-                }
-                case "auto_sell_start": {
-                    if (AutoManager.parseBool01(value)) {
-                        AutoBanDo.startSellNow();
-                        statusAutoBanDo = true;
-                        break;
-                    }
-                    AutoBanDo.stopNow();
-                    statusAutoBanDo = false;
-                    break;
-                }
-                case "auto_open_chest_enable": {
-                    statusAutoMoRuong = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_open_chest_id": {
-                    idRuong = AutoManager.parseIntSafe(value, idRuong);
-                    break;
-                }
-                case "auto_open_chest_delay": {
-                    ruongDelay = AutoManager.parseIntSafe(value, ruongDelay);
-                    break;
-                }
-                case "auto_nv_enable": {
-                    statusAutoNv = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_nv_reset": {
-                    nv = AutoManager.parseIntSafe(value, nv);
-                    break;
-                }
-                case "auto_pb_enable": {
-                    statusAutoPB = AutoPhoBan.statusAutoPb = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_pb_loop": {
-                    statusAutoPBLoop = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_pb_limit": {
-                    AutoPhoBan.pbRunLimit = AutoManager.parseIntSafe(value, AutoPhoBan.pbRunLimit);
-                    break;
-                }
-                case "auto_pb_schedule_enable": {
-                    AutoPhoBan.pbScheduleEnabled = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_pb_time_start": {
-                    int[] t = AutoManager.parseTimeHHMM(value);
-                    if (t != null) {
-                        AutoPhoBan.pbStartH = t[0];
-                        AutoPhoBan.pbStartM = t[1];
-                    }
-                    break;
-                }
-                case "auto_pb_time_end": {
-                    int[] t = AutoManager.parseTimeHHMM(value);
-                    if (t != null) {
-                        AutoPhoBan.pbEndH = t[0];
-                        AutoPhoBan.pbEndM = t[1];
-                    }
-                    break;
-                }
-                case "auto_pb_time2_enable": {
-                    AutoPhoBan.pbSchedule2Enabled = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_pb_time2_start": {
-                    int[] t = AutoManager.parseTimeHHMM(value);
-                    if (t != null) {
-                        AutoPhoBan.pb2StartH = t[0];
-                        AutoPhoBan.pb2StartM = t[1];
-                    }
-                    break;
-                }
-                case "auto_pb_time2_end": {
-                    int[] t = AutoManager.parseTimeHHMM(value);
-                    if (t != null) {
-                        AutoPhoBan.pb2EndH = t[0];
-                        AutoPhoBan.pb2EndM = t[1];
-                    }
-                    break;
-                }
-                case "auto_pb_auto_new_day": {
-                    System.out.println("Key chưa implement: auto_pb_auto_new_day = " + value);
-                    break;
-                }
-                case "map_thu_mo": {
-                    if ("999".equals(value)) {
-                        AutoThuMo.thuMo = false;
-                        AutoThuMo.mapThuMo = "no";
-                        Goback.resetRoute();
-                        break;
-                    }
-                    String mapName = AutoThuMo.findMapName(value, 0);
-                    if (mapName != null) {
-                        Goback.mapEnd = mapName;
-                        AutoThuMo.mapThuMo = mapName;
-                        AutoThuMo.thuMo = true;
-                        Goback.resetRoute();
-                    }
-                    break;
-                }
-                case "auto_thumo_enable": {
-                    AutoThuMo.thuMo = AutoManager.parseBool01(value);
-                    if (!AutoThuMo.thuMo) {
-                        AutoThuMo.mapThuMo = "no";
-                        Goback.resetRoute();
-                    }
-                    break;
-                }
-                case "auto_k2_enabled": {
-                    statusAutoK2 = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_k2_mode": {
-                    System.out.println("Key chưa implement: auto_k2_mode = " + value);
-                    break;
-                }
-                case "auto_show_info": {
-                    isShow = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_headless": {
-                    headless = AutoManager.parseBool01(value);
-                    break;
-                }
-                case "auto_debug": {
-                    debug = AutoManager.parseBool01(value);
-                    break;
-                }
-                default: {
-                    System.out.println("Key chưa xử lý: " + key + " = " + value);
-                }
+                break;
+            }
+            case "auto_k2_enabled": {
+                statusAutoK2 = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_k2_mode": {
+                System.out.println("Key chưa implement: auto_k2_mode = " + value);
+                break;
+            }
+            case "auto_show_info": {
+                isShow = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_headless": {
+                headless = AutoManager.parseBool01(value);
+                break;
+            }
+            case "auto_debug": {
+                debug = AutoManager.parseBool01(value);
+                break;
+            }
+            default: {
+                System.out.println("Key chưa xử lý: " + key + " = " + value);
             }
         }
-        catch (Throwable e) {
-            System.out.println("Lỗi xử lý key: " + key + " = " + value + " | " + e);
-        }
+        
+    } catch (Throwable e) {
+        System.out.println("Lỗi xử lý key: " + key + " = " + value + " | " + e);
     }
+}
 
     private static boolean parseBool01(String s) {
         if (s == null) {
@@ -1123,7 +1171,7 @@ public class AutoManager {
         GameScreen.player.aj();
         GameCanvas.x();
         GameCanvas.loginScreen.a();
-        GameScreen.player = new Player(0, 0, "unname", 0, 0);
+        GameScreen.player = new Player(0, (byte)0, "unname", 0, 0);
         class_fz.b = 0L;
         class_fz.c = false;
         class_fz.a = false;
@@ -1493,7 +1541,7 @@ public class AutoManager {
             return;
         }
         player.S();
-        mVector targets = new mVector(0);
+        mVector targets = new mVector((byte)0);
         class_aa targetInfo = new class_aa((short)target.ID, target.type);
         targets.a(targetInfo);
         player.cU.a(player, targets, skillIndex, (byte)-1);
@@ -1704,72 +1752,86 @@ public class AutoManager {
         }
     }
 
-    private static void buildLevelPlan() {
-        if (planBuilt) {
-            return;
-        }
-        for (int i = 0; i < plan.length; ++i) {
-            AutoManager.plan[i] = null;
-        }
-        AutoManager.plan[1] = new LevelSpot("Vườn đào[1,3]", 330, 456);
-        AutoManager.plan[2] = new LevelSpot("Vườn đào[1,3]", 330, 456);
-        AutoManager.plan[3] = new LevelSpot("Vườn đào[1,3]", 330, 456);
-        AutoManager.plan[4] = new LevelSpot("Hầm tối[5,7]", 150, 576);
-        AutoManager.plan[5] = new LevelSpot("Hầm tối[5,7]", 150, 576);
-        AutoManager.plan[6] = new LevelSpot("Hầm tối[5,7]", 150, 576);
-        AutoManager.plan[7] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
-        AutoManager.plan[8] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
-        AutoManager.plan[9] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
-        AutoManager.plan[11] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
-        AutoManager.plan[12] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
-        AutoManager.plan[13] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
-        AutoManager.plan[14] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
-        AutoManager.plan[15] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
-        AutoManager.plan[16] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
-        AutoManager.plan[17] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
-        AutoManager.plan[18] = new LevelSpot("Rừng xương rồng[19]", 390, 117);
-        AutoManager.plan[19] = new LevelSpot("Rừng xương rồng[19]", 390, 117);
-        AutoManager.plan[21] = new LevelSpot("Suối ma[21,23]", 950, 258);
-        AutoManager.plan[22] = new LevelSpot("Suối ma[21,23]", 950, 258);
-        AutoManager.plan[23] = new LevelSpot("Suối ma[21,23]", 950, 258);
-        AutoManager.plan[24] = new LevelSpot("Ao tiên[25,27]", 185, 622);
-        AutoManager.plan[25] = new LevelSpot("Ao tiên[25,27]", 185, 622);
-        AutoManager.plan[26] = new LevelSpot("Ao tiên[25,27]", 185, 622);
-        AutoManager.plan[27] = new LevelSpot("Ao tiên[25,27]", 185, 622);
-        AutoManager.plan[28] = new LevelSpot("Dòng sông sinh đôi[27,29]", 460, 148);
-        AutoManager.plan[29] = new LevelSpot("Dòng sông sinh đôi[27,29]", 460, 148);
-        AutoManager.plan[31] = new LevelSpot("Suối cát[31,33]", 277, 166);
-        AutoManager.plan[32] = new LevelSpot("Suối cát[31,33]", 277, 166);
-        AutoManager.plan[33] = new LevelSpot("Suối cát[31,33]", 277, 166);
-        AutoManager.plan[34] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
-        AutoManager.plan[35] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
-        AutoManager.plan[36] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
-        AutoManager.plan[37] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
-        AutoManager.plan[38] = new LevelSpot("Hồ thuốc độc[39]", 562, 512);
-        AutoManager.plan[39] = new LevelSpot("Hồ thuốc độc[39]", 562, 512);
-        AutoManager.plan[41] = new LevelSpot("Mỏ đá quý[41,43,44]", 641, 499);
-        AutoManager.plan[42] = new LevelSpot("Mỏ đá quý[41,43,44]", 486, 690);
-        AutoManager.plan[43] = new LevelSpot("Mỏ đá quý[41,43,44]", 414, 228);
-        AutoManager.plan[46] = new LevelSpot("Mỏ đá quý tầng 1[45,46,47]", 882, 270);
-        AutoManager.plan[48] = new LevelSpot("Mỏ đá quý tầng 2[48,49]", 618, 384);
-        AutoManager.plan[53] = new LevelSpot("Hầm Mộ Tầng 1[51,53,54]", 367, 294);
-        AutoManager.plan[55] = new LevelSpot("Hầm Mộ Tầng 2[55,56,57]", 360, 468);
-        AutoManager.plan[58] = new LevelSpot("Hầm Mộ Tầng 3[58,59]", 444, 192);
-        AutoManager.plan[63] = new LevelSpot("Tòa thành bỏ hoang[61,62]", 822, 336);
-        AutoManager.plan[65] = new LevelSpot("Đồi cọ[63,64]", 1122, 342);
-        AutoManager.plan[67] = new LevelSpot("Pháo đài tử thần[65,66]", 486, 564);
-        AutoManager.plan[69] = new LevelSpot("Hồ cát[67]", 612, 216);
-        AutoManager.plan[71] = new LevelSpot("Hai tòa tháp[69,70]", 450, 342);
-        AutoManager.plan[74] = new LevelSpot("Đầm lầy[71,73]", 250, 624);
-        AutoManager.plan[75] = new LevelSpot("Sa mạc cổ đại[72,74]", 636, 522);
-        AutoManager.plan[79] = new LevelSpot("Dòng sông chết[75,77]", 312, 588);
-        AutoManager.plan[80] = new LevelSpot("Thác một tầng[76,78]", 0, 1);
-        AutoManager.plan[82] = new LevelSpot("Cánh đồng bí ngô[79,81]", 0, 1);
-        AutoManager.plan[84] = new LevelSpot("Thác hai tầng[80,82]", 0, 1);
-        AutoManager.plan[87] = new LevelSpot("Thác năm tầng[84,86]", 0, 1);
-        AutoManager.plan[90] = new LevelSpot("Cao nguyên gió[88,90]", 0, 1);
-        planBuilt = true;
+private static void buildLevelPlan() {
+    if (planBuilt) {
+        return;
     }
+    for (int i = 0; i < plan.length; ++i) {
+        plan[i] = null;
+    }
+
+    // === PLAN MẶC ĐỊNH (KHÔNG ĐỘNG VÀO) ===
+    plan[1] = new LevelSpot("Vườn đào[1,3]", 330, 456);
+    plan[2] = new LevelSpot("Vườn đào[1,3]", 330, 456);
+    plan[3] = new LevelSpot("Vườn đào[1,3]", 330, 456);
+    plan[4] = new LevelSpot("Hầm tối[5,7]", 150, 576);
+    plan[5] = new LevelSpot("Hầm tối[5,7]", 150, 576);
+    plan[6] = new LevelSpot("Hầm tối[5,7]", 150, 576);
+    plan[7] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
+    plan[8] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
+    plan[9] = new LevelSpot("Rừng đuôi cá[7,9]", 450, 210);
+    plan[11] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
+    plan[12] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
+    plan[13] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
+    plan[14] = new LevelSpot("Cánh đồng lúa[11,13]", 282, 648);
+    plan[15] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
+    plan[16] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
+    plan[17] = new LevelSpot("Khu chợ cũ[15,17]", 907, 631);
+    plan[18] = new LevelSpot("Rừng xương rồng[19]", 390, 117);
+    plan[19] = new LevelSpot("Rừng xương rồng[19]", 390, 117);
+    plan[21] = new LevelSpot("Suối ma[21,23]", 950, 258);
+    plan[22] = new LevelSpot("Suối ma[21,23]", 950, 258);
+    plan[23] = new LevelSpot("Suối ma[21,23]", 950, 258);
+    plan[24] = new LevelSpot("Ao tiên[25,27]", 185, 622);
+    plan[25] = new LevelSpot("Ao tiên[25,27]", 185, 622);
+    plan[26] = new LevelSpot("Ao tiên[25,27]", 185, 622);
+    plan[27] = new LevelSpot("Ao tiên[25,27]", 185, 622);
+    plan[28] = new LevelSpot("Dòng sông sinh đôi[27,29]", 460, 148);
+    plan[29] = new LevelSpot("Dòng sông sinh đôi[27,29]", 460, 148);
+    plan[31] = new LevelSpot("Suối cát[31,33]", 277, 166);
+    plan[32] = new LevelSpot("Suối cát[31,33]", 277, 166);
+    plan[33] = new LevelSpot("Suối cát[31,33]", 277, 166);
+    plan[34] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
+    plan[35] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
+    plan[36] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
+    plan[37] = new LevelSpot("Núi đá vôi[35,37]", 562, 512);
+    plan[38] = new LevelSpot("Hồ thuốc độc[39]", 562, 512);
+    plan[39] = new LevelSpot("Hồ thuốc độc[39]", 562, 512);
+    plan[41] = new LevelSpot("Mỏ đá quý[41,43,44]", 641, 499);
+    plan[42] = new LevelSpot("Mỏ đá quý[41,43,44]", 486, 690);
+    plan[43] = new LevelSpot("Mỏ đá quý[41,43,44]", 414, 228);
+    plan[46] = new LevelSpot("Mỏ đá quý tầng 1[45,46,47]", 882, 270);
+    plan[48] = new LevelSpot("Mỏ đá quý tầng 2[48,49]", 618, 384);
+    plan[53] = new LevelSpot("Hầm Mộ Tầng 1[51,53,54]", 367, 294);
+    plan[55] = new LevelSpot("Hầm Mộ Tầng 2[55,56,57]", 360, 468);
+    plan[58] = new LevelSpot("Hầm Mộ Tầng 3[58,59]", 444, 192);
+    plan[63] = new LevelSpot("Tòa thành bỏ hoang[61,62]", 822, 336);
+    plan[65] = new LevelSpot("Đồi cọ[63,64]", 1122, 342);
+    plan[67] = new LevelSpot("Pháo đài tử thần[65,66]", 486, 564);
+    plan[69] = new LevelSpot("Hồ cát[67]", 612, 216);
+    plan[71] = new LevelSpot("Hai tòa tháp[69,70]", 450, 342);
+    plan[74] = new LevelSpot("Đầm lầy[71,73]", 250, 624);
+    plan[75] = new LevelSpot("Sa mạc cổ đại[72,74]", 636, 522);
+    plan[79] = new LevelSpot("Dòng sông chết[75,77]", 312, 588);
+    plan[80] = new LevelSpot("Thác một tầng[76,78]", 0, 1);
+    plan[82] = new LevelSpot("Cánh đồng bí ngô[79,81]", 0, 1);
+    plan[84] = new LevelSpot("Thác hai tầng[80,82]", 0, 1);
+    plan[87] = new LevelSpot("Thác năm tầng[84,86]", 0, 1);
+    plan[90] = new LevelSpot("Cao nguyên gió[88,90]", 0, 1);
+
+    // === ÁP DỤNG OVERRIDE TỌA ĐỘ TỪ TXT ===
+    Enumeration<Integer> keys = levelSpotOverride.keys();
+    while (keys.hasMoreElements()) {
+        int lv = keys.nextElement();
+        if (lv >= 0 && lv < plan.length && plan[lv] != null) {
+            int[] spot = levelSpotOverride.get(lv);
+            plan[lv] = new LevelSpot(plan[lv].map, spot[0], spot[1]);
+            System.out.println("Override tọa độ level " + lv + " → (" + spot[0] + "," + spot[1] + ")");
+        }
+    }
+
+    planBuilt = true;
+}
 
     private static LevelSpot findPlanForLevel(int lv) {
         if (lv >= 0 && lv < plan.length && plan[lv] != null) {
